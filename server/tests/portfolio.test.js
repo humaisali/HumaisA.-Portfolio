@@ -22,6 +22,18 @@ test.after(()=>server.close());
 test('defaults validate and empty sections stay empty',()=>{for(const [key,value] of Object.entries(defaultPortfolio))assert.deepEqual(validateSection(key,value),value);assert.deepEqual(validateSection('projects',[]),[]);});
 test('reject duplicate slugs, unsafe URLs, bad nested types, and unknown sections',()=>{const projects=structuredClone(defaultPortfolio.projects);projects[1].slug=projects[0].slug;assert.throws(()=>validateSection('projects',projects));projects[1].slug='valid-slug';projects[0].caseStudy.gallery[0].src='javascript:alert(1)';assert.throws(()=>validateSection('projects',projects));assert.throws(()=>validateSection('site',{...defaultPortfolio.site,visibility:[]}));assert.throws(()=>validateSection('__proto__',{}));});
 test('authentication protects content and inbox',async()=>{assert.equal((await call('GET','/portfolio/admin')).status,401);assert.equal((await call('GET','/messages')).status,401);assert.equal((await call('POST','/auth/login',{})).status,401);const login=await call('POST','/auth/login',{username:process.env.ADMIN_USERNAME,password:process.env.ADMIN_PASSWORD});assert.equal(login.status,200);token=login.data.token;assert.equal((await call('GET','/auth/verify',undefined,true)).status,200);});
+test('older dashboards can log in and verify a session without the /api prefix', async () => {
+ const response = await fetch(new URL('/auth/login', base), {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ username: process.env.ADMIN_USERNAME, password: process.env.ADMIN_PASSWORD }),
+ });
+ assert.equal(response.status, 200);
+ const { token } = await response.json();
+ const verify = await fetch(new URL('/auth/verify', base), { headers: { Authorization: `Bearer ${token}` } });
+ assert.equal(verify.status, 200);
+ assert.equal((await verify.json()).username, process.env.ADMIN_USERNAME);
+});
 test('saving nested case studies reaches public data and hides drafts',async()=>{const projects=structuredClone(defaultPortfolio.projects);projects[0].caseStudy.problem='Saved case study from the admin';projects[1].published=false;const result=await call('PUT','/portfolio/projects',{revision:0,value:projects},true);assert.equal(result.status,200);const publicResult=await call('GET','/portfolio');assert.equal(publicResult.data.data.projects[0].caseStudy.problem,projects[0].caseStudy.problem);assert.equal(publicResult.data.data.projects.length,projects.length-1);assert.equal((await call('GET','/portfolio/admin',undefined,true)).data.data.projects.length,projects.length);assert.deepEqual(publicPortfolio(document.data),publicResult.data.data);});
 test('stale saves cannot overwrite content',async()=>{const result=await call('PUT','/portfolio/projects',{revision:0,value:[]},true);assert.equal(result.status,409);assert.equal(document.data.projects.length,6);});
 test('contact submissions reach the protected inbox',async()=>{assert.equal((await call('POST','/messages',{name:'Test',email:'bad',subject:'Test',message:'Hello'})).status,400);const payload={name:'Test visitor',email:'test@example.com',subject:'Test inquiry',message:'Please tell me about your work.'};assert.equal((await call('POST','/messages',payload)).status,201);assert.equal((await call('GET','/messages',undefined,true)).data[0].message,payload.message);});

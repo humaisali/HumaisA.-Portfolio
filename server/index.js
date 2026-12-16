@@ -19,12 +19,15 @@ app.use(express.json({limit:'2mb'}));
 // Bound public submissions and login attempts without retaining an unbounded IP map.
 const attempts=new Map();
 app.use((req,res,next)=>{
- if(req.method!=='POST'||!['/api/auth/login','/api/messages','/api/chat'].includes(req.path))return next();
+ const requestPath=req.path.toLowerCase().replace(/\/+$/,'');
+ const path=requestPath==='/auth/login'?'/api/auth/login':requestPath;
+ if(req.method!=='POST'||!['/api/auth/login','/api/messages','/api/chat'].includes(path))return next();
  const now=Date.now();for(const [key,value] of attempts)if(value.until<now)attempts.delete(key);
- const key=req.ip+req.path;const entry=attempts.get(key)||{count:0,until:now+60000};entry.count++;attempts.set(key,entry);
+ const key=req.ip+path;const entry=attempts.get(key)||{count:0,until:now+60000};entry.count++;attempts.set(key,entry);
  if(entry.count>20)return res.status(429).json({message:'Too many requests. Please wait a minute.'});next();
 });
-app.use('/api/auth',authRoutes);
+// Older dashboard bundles request /auth directly on the Render server.
+app.use(['/api/auth','/auth'],authRoutes);
 mountHealthRoutes(app);
 app.get('/', (req, res) => res.json({message: 'Humais Portfolio API is running'}));
 app.use('/api', requireDatabase);
