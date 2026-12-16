@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
+import { mountHealthRoutes, requireDatabase, startDatabase } from "./database.js";
 
 import authRoutes       from "./routes/auth.js";
 import personalRoutes   from "./routes/personal.js";
@@ -27,6 +28,8 @@ app.use(cors({
 app.use(express.json());
 
 // ── Routes ────────────────────────────────────────────────────────────────────
+mountHealthRoutes(app);
+app.use("/api", requireDatabase);
 app.use("/api/auth",       authRoutes);
 app.use("/api/personal",   personalRoutes);
 app.use("/api/skills",     skillsRoutes);
@@ -37,15 +40,6 @@ app.use("/api/messages",   messagesRoutes);
 // Root route
 app.get("/", (req, res) => {
   res.json({ message: "Humais Portfolio API is running 🚀" });
-});
-
-// ── Health check ──────────────────────────────────────────────────────────────
-app.get("/api/health", (req, res) => {
-  res.json({
-    status: "ok",
-    timestamp: new Date().toISOString(),
-    db: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
-  });
 });
 
 // ── Stats endpoint (dashboard overview) ──────────────────────────────────────
@@ -64,24 +58,7 @@ app.get("/api/stats", async (req, res) => {
   }
 });
 
-// ── MongoDB connection ────────────────────────────────────────────────────────
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log("✅ MongoDB connected");
-    app.listen(PORT, () => {
-      console.log(`🚀 Server running on http://localhost:${PORT}`);
-      console.log(`📋 API docs:`);
-      console.log(`   POST   /api/auth/login`);
-      console.log(`   GET    /api/personal`);
-      console.log(`   GET    /api/projects`);
-      console.log(`   GET    /api/skills`);
-      console.log(`   GET    /api/experience`);
-      console.log(`   GET    /api/messages  (auth)`);
-      console.log(`   GET    /api/stats`);
-    });
-  })
-  .catch((err) => {
-    console.error("❌ MongoDB connection failed:", err.message);
-    process.exit(1);
-  });
+const server = app.listen(PORT, "0.0.0.0", () => {
+  console.info(`Portfolio API listening on port ${server.address().port}`);
+  void startDatabase();
+});
