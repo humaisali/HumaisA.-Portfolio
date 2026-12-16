@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://humaisa-portfolio-server.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/" }
   ]
 }

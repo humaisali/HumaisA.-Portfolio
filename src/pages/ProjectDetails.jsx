@@ -1,17 +1,19 @@
 import { Link, useParams } from "react-router-dom";
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiExternalLink, FiGithub } from "react-icons/fi";
-import { projects } from "../data/index";
-import { projectCaseStudies } from "../data/projectCaseStudies";
+import { usePortfolio } from "../context/PortfolioContext";
+
 import ProjectCaseStudy, { CaseStudySummary, caseStudySections } from "../components/ProjectCaseStudy";
 import ProjectNotFound from "./ProjectNotFound";
 
 export default function ProjectDetails() {
+  const { projects, site, ready } = usePortfolio();
   const { slug } = useParams();
   const index = projects.findIndex(project => project.slug === slug);
   const project = projects[index];
+  if (!ready && !project) return <main role="status" className="min-h-screen px-6 pt-40 text-center">Loading project…</main>;
   if (!project) return <ProjectNotFound />;
   const nextProject = projects[(index + 1) % projects.length];
-  const study = projectCaseStudies[project.slug];
+  const study = project.caseStudy;
   return (
     <main id="main-content" className="project-page mx-auto max-w-7xl px-4 pb-16 pt-32 sm:px-6 lg:px-12">
       <nav aria-label="Breadcrumb" className="mb-10 flex flex-wrap items-center gap-3 text-sm text-[#a0aab7]">
@@ -56,7 +58,7 @@ export default function ProjectDetails() {
             </div>
           </section>
         </div>}
-        <aside aria-label="Project information" className="space-y-6 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+        <aside aria-label="Project information" tabIndex={0} className="case-sidebar space-y-6 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
           {study && <nav aria-label="Case study sections" className="case-panel hidden lg:block">
             <h2 className="mb-4 text-xs font-mono uppercase tracking-widest text-[#70bdff]">In this case study</h2>
             <ol className="grid grid-cols-2 gap-x-3 lg:grid-cols-1">

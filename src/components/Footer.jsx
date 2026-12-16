@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { FiGithub, FiLinkedin, FiMail, FiHeart, FiArrowUp, FiClock, FiFileText } from "react-icons/fi";
 import { SiLeetcode } from "react-icons/si";
 import { FaWhatsapp } from "react-icons/fa";
-import { personalInfo } from "../data/index";
+import { usePortfolio } from "../context/PortfolioContext";
 
+export default function Footer() {
+ const {personalInfo,site}=usePortfolio();
 const socials = [
   { icon: FiGithub,   href: personalInfo.github,   label: "GitHub" },
   { icon: FiLinkedin, href: personalInfo.linkedin, label: "LinkedIn" },
@@ -13,11 +15,11 @@ const socials = [
 ];
 
 const quickLinks = [
-  { label: "Home",       href: "/#hero" },
-  { label: "About Me",   href: "/#about" },
-  { label: "Experience", href: "/#experience" },
-  { label: "All Projects", href: "/projects" },
-];
+  { label: site.navigation.home, href: "/#hero" },
+  { label: site.navigation.about, href: "/#about", hidden: !site.visibility.about },
+  { label: site.navigation.experience, href: "/#experience", hidden: !site.visibility.experience },
+  { label: site.navigation.projects, href: "/projects" },
+].filter(link => !link.hidden);
 
 const resources = [
   { label: "Resume",       href: personalInfo.resume || "#", icon: FiFileText },
@@ -25,7 +27,7 @@ const resources = [
   { label: "LeetCode",     href: personalInfo.leetcode, icon: SiLeetcode },
 ];
 
-export default function Footer() {
+
   const year = new Date().getFullYear();
   
   const scrollToTop = () => {
@@ -43,7 +45,7 @@ export default function Footer() {
       {/* Massive Watermark Text */}
       <div className="absolute bottom-0 left-0 right-0 overflow-hidden pointer-events-none select-none flex justify-center translate-y-1/3 opacity-40">
         <p aria-hidden="true" className="text-[22vw] font-black text-white/[0.03] leading-none whitespace-nowrap">
-          HUMAIS
+          {site.watermark}
         </p>
       </div>
 
@@ -55,10 +57,10 @@ export default function Footer() {
           {/* Column 1: Brand & Identity */}
           <div className="col-span-2 lg:col-span-1">
             <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Engineer.Humais<span className="text-[#0A84FF]">.</span>
+              {site.brand}<span className="text-[#0A84FF]">.</span>
             </span>
             <p className="text-[#8B949E] text-sm mt-4 leading-relaxed">
-              Full Stack Developer & AI Engineer dedicated to building intelligent, high-performance web experiences.
+              {site.footerBio}
             </p>
             
             {/* macOS Style Social Dock */}
@@ -88,7 +90,7 @@ export default function Footer() {
 
           {/* Column 2: Quick Navigation */}
           <div className="col-span-1">
-            <p className="mb-5 sm:mb-6 font-mono text-[10px] sm:text-xs font-semibold tracking-widest text-[#0A84FF] uppercase">Quick Links</p>
+            <p className="mb-5 sm:mb-6 font-mono text-[10px] sm:text-xs font-semibold tracking-widest text-[#0A84FF] uppercase">{site.footerHeadings.quickLinks}</p>
             <ul className="flex flex-col gap-3 sm:gap-4">
               {quickLinks.map((link) => (
                 <li key={link.href}>
@@ -106,7 +108,7 @@ export default function Footer() {
 
           {/* Column 3: Resources */}
           <div className="col-span-1">
-            <p className="mb-5 sm:mb-6 font-mono text-[10px] sm:text-xs font-semibold tracking-widest text-[#0A84FF] uppercase">Resources</p>
+            <p className="mb-5 sm:mb-6 font-mono text-[10px] sm:text-xs font-semibold tracking-widest text-[#0A84FF] uppercase">{site.footerHeadings.resources}</p>
             <ul className="flex flex-col gap-3 sm:gap-4">
               {resources.map((link) => {
                 const Icon = link.icon;
@@ -149,7 +151,7 @@ export default function Footer() {
               {/* Timezone Indicator */}
               <div className="flex items-center gap-2 text-[#8B949E] text-sm font-mono mt-1">
                 <FiClock size={14} className="text-[#0A84FF]" />
-                <span>Mardan, Pakistan (UTC+5)</span>
+                <span>{personalInfo.location} ({personalInfo.timezone})</span>
               </div>
               
               {/* Premium Available Badge */}
@@ -159,7 +161,7 @@ export default function Footer() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                 </span>
                 <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-green-400 font-semibold leading-relaxed">
-                  Available for Remote Roles
+                  {personalInfo.availability}
                 </span>
               </div>
             </div>
@@ -170,7 +172,7 @@ export default function Footer() {
         <div className="border-t border-[#30363D]/40 pt-6 sm:pt-8 flex flex-col md:flex-row items-center justify-between gap-6">
           
           <p className="text-[#8B949E] text-xs font-mono text-center md:text-left order-2 md:order-1">
-            © {year} <span className="text-white font-semibold">Humais Ali</span>. All rights reserved.
+            © {year} <span className="text-white font-semibold">{personalInfo.name}</span>. All rights reserved.
           </p>
           
           <div className="flex items-center gap-6 order-1 md:order-2">

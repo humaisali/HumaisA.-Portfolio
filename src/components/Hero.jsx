@@ -3,24 +3,26 @@ import { motion } from "framer-motion";
 import { FiGithub, FiLinkedin, FiArrowDown } from "react-icons/fi";
 import { SiLeetcode } from "react-icons/si";
 import { ArrowUpRight } from "lucide-react";
-import { personalInfo } from "../data/index";
+import { usePortfolio } from "../context/PortfolioContext";
 import VengeanceButton from "./VengeanceButton";
 import SocialFlipButton from "./SocialFlipButton";
 import MorphText from "./MorphText";
 import StaggerText from "./StaggerText";
 import CursorCard from "./CursorCard";
 
-var roles = personalInfo.roles;
+
 
 export default function Hero() {
-  var letters = "HUMAIS ALI".split("");
+  const { personalInfo, site } = usePortfolio();
+  const roles = personalInfo.roles.length ? personalInfo.roles : [personalInfo.headline];
+  var letters = personalInfo.name.toUpperCase().split("");
 
   return (
     <section
       id="hero"
       className="relative flex flex-col items-center justify-center min-h-screen pt-24 pb-16 overflow-hidden"
     >
-      <h1 className="sr-only">{personalInfo.name} — Software Engineer &amp; AI Developer</h1>
+      <h1 className="sr-only">{personalInfo.name} — {personalInfo.headline}</h1>
       {/* Contained background blobs — pointer-events none, won't cause scroll */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-[#0A84FF] rounded-full opacity-[0.04] blur-[120px]" />
@@ -67,8 +69,8 @@ export default function Hero() {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          src="/Humais Ali.png"
-          alt="Humais Ali"
+          src={personalInfo.photo}
+          alt={personalInfo.name}
           className="absolute z-20 bottom-0 h-[88%] w-auto object-contain pointer-events-none select-none"
           style={{ left: "38.5%", transform: "translateX(-50%)" }}
         />
@@ -91,28 +93,8 @@ export default function Hero() {
         {/* 4. Bottom-left column: bio + CTA buttons */}
         <div className="absolute z-30 left-[5%] bottom-[20%] xl:bottom-[22%] w-[33%] xl:w-[35%] text-left">
           <div className="text-[#8B949E] text-base lg:text-xl xl:text-2xl mb-8 leading-relaxed font-light">
-            <StaggerText delay={1.0} divideBy="word">
-              <CursorCard
-                image="/UET_Mardan.jpg"
-                description="University of Engineering and Technology, Mardan"
-                href="https://www.uetmardan.edu.pk/uetm/Department/softwaredept"
-              >
-                Software Engineering student at UET Mardan
-              </CursorCard>
-              <br />
-              with a passion for merging AI with modern web
-              <br />
-              applications. I build fast, intelligent, and
-              <br />
-              beautiful digital products at <br />
-              <CursorCard
-                image="/skytech.png"
-                description="SkyTech Developers"
-                href="https://skytech-developers.vercel.app/"
-              >
-                SkyTech Developers
-              </CursorCard>
-            </StaggerText>
+            {personalInfo.tagline && <p className="mb-2 font-semibold">{personalInfo.tagline}</p>}
+            <StaggerText delay={1.0} divideBy="word">{personalInfo.heroBio}</StaggerText>
           </div>
 
           <motion.div
@@ -125,14 +107,14 @@ export default function Hero() {
               to="/projects"
               variant="primary"
             >
-              View Projects
+              {site.callsToAction.projects}
             </VengeanceButton>
             <VengeanceButton
-              href="/Humais-Resume.pdf"
+              href={personalInfo.resume}
               download
               variant="outline"
             >
-              Download CV
+              {site.callsToAction.resume}
             </VengeanceButton>
           </motion.div>
         </div>
@@ -140,12 +122,13 @@ export default function Hero() {
         {/* 5. Bottom-right column: availability badge + CONTACT tiles */}
         <div className="absolute z-30 right-[5%] bottom-[18%] xl:bottom-[20%] flex flex-col items-end gap-6">
           <motion.a
-            href="#contact"
+            href={site.visibility.contact ? "#contact" : "mailto:" + personalInfo.email}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9 }}
             className="group flex items-start gap-3 cursor-pointer no-underline"
             onClick={(e) => {
+              if (!site.visibility.contact) return;
               e.preventDefault();
               const el = document.getElementById("contact");
               if (el) {
@@ -156,13 +139,13 @@ export default function Hero() {
           >
             <div className="text-right">
               <div className="text-xs uppercase tracking-[0.25em] text-[#8B949E] mb-1">
-                Available for
+                {personalInfo.availability}
               </div>
               <div className="text-3xl xl:text-4xl font-black uppercase tracking-wider text-[#8B949E] group-hover:text-white transition-colors leading-tight">
-                Freelance
+                {personalInfo.headline}
               </div>
               <div className="flex items-center justify-end gap-2 text-[#8B949E] group-hover:text-white transition-colors mt-0.5">
-                <span className="text-sm uppercase tracking-[0.25em]">Projects</span>
+                <span className="text-sm uppercase tracking-[0.25em]">{site.callsToAction.contact}</span>
                 <ArrowUpRight className="w-4 h-4 text-[#8B949E] group-hover:text-[#0A84FF] transition-colors" />
               </div>
             </div>
@@ -221,28 +204,8 @@ export default function Hero() {
 
         {/* Bio */}
         <div className="text-[#8B949E] text-sm sm:text-base max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed font-light">
-          <StaggerText delay={1.0} divideBy="word">
-            <CursorCard
-              image="/UET_Mardan.jpg"
-              description="University of Engineering and Technology, Mardan"
-              href="https://www.uetmardan.edu.pk/uetm/Department/softwaredept"
-            >
-              Software Engineering student at UET Mardan
-            </CursorCard>
-            <br />
-            with a passion for merging AI with modern web
-            <br />
-            applications. I build fast, intelligent, and
-            <br />
-            beautiful digital products at <br />
-            <CursorCard
-              image="/skytech.png"
-              description="SkyTech Developers"
-              href="https://skytech-developers.vercel.app/"
-            >
-              SkyTech Developers.
-            </CursorCard>
-          </StaggerText>
+          {personalInfo.tagline && <p className="mb-2 font-semibold">{personalInfo.tagline}</p>}
+          <StaggerText delay={1.0} divideBy="word">{personalInfo.heroBio}</StaggerText>
         </div>
 
         {/* CTA Buttons */}
@@ -256,14 +219,14 @@ export default function Hero() {
             to="/projects"
             variant="primary"
           >
-            View Projects
+            {site.callsToAction.projects}
           </VengeanceButton>
           <VengeanceButton
-            href="/Humais-Resume.pdf"
+            href={personalInfo.resume}
             download
             variant="outline"
           >
-            Download CV
+            {site.callsToAction.resume}
           </VengeanceButton>
         </motion.div>
 

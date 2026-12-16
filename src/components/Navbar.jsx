@@ -4,6 +4,8 @@ import { User, Zap, Briefcase, Layout, Mail, Menu, X, Home } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion";
 import VengeanceButton from "./VengeanceButton";
 
+import { usePortfolio } from "../context/PortfolioContext";
+
 const NavLink = ({ href, icon: Icon, label, isActive, onClick }) => (
   <Link
     to={href === "projects" ? "/projects" : `/#${href}`}
@@ -17,19 +19,20 @@ const NavLink = ({ href, icon: Icon, label, isActive, onClick }) => (
 );
 
 export default function Navbar() {
+  const { site, personalInfo } = usePortfolio();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [active, setActive] = useState("");
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
   const items = [
-    { label: "Home", href: "hero", icon: Home },
-    { label: "About", href: "about", icon: User },
-    { label: "Skills", href: "skills", icon: Zap },
-    { label: "Experience", href: "experience", icon: Briefcase },
-    { label: "Projects", href: "projects", icon: Layout },
-    { label: "Contact", href: "contact", icon: Mail }
-  ];
+    { label: site.navigation.home, href: "hero", icon: Home },
+    { label: site.navigation.about, href: "about", icon: User },
+    { label: site.navigation.skills, href: "skills", icon: Zap },
+    { label: site.navigation.experience, href: "experience", icon: Briefcase },
+    { label: site.navigation.projects, href: "projects", icon: Layout },
+    { label: site.navigation.contact, href: "contact", icon: Mail }
+  ].filter(item=>item.href === "hero" || item.href === "projects" || site.visibility[item.href]);
 
   useEffect(() => {
     if (pathname !== "/") return;
@@ -46,7 +49,7 @@ export default function Navbar() {
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, [pathname]);
+  }, [pathname, site.visibility]);
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
@@ -121,7 +124,7 @@ export default function Navbar() {
                   className="bg-transparent border-none cursor-pointer flex-shrink-0 relative group"
                 >
                   <span className="text-lg sm:text-2xl font-black tracking-tight text-white group-hover:opacity-80 transition-opacity">
-                    Engineer.Humais<span className="text-[#0A84FF]">.</span>
+                    {site.brand}<span className="text-[#0A84FF]">.</span>
                   </span>
                 </button>
               </div>
@@ -129,15 +132,15 @@ export default function Navbar() {
               {/* Desktop Center Nav Links */}
               <nav className="hidden xl:flex gap-5 items-center justify-center shrink-0 mb-1">
                 {items.map(item => (
-                  <NavLink key={item.label} {...item} isActive={isItemActive(item.href)} onClick={() => { setIsMobileMenuOpen(false); if (pathname === "/" && item.href !== "projects") scrollToSection(item.href); }} />
+                  <NavLink key={item.href} {...item} isActive={isItemActive(item.href)} onClick={() => { setIsMobileMenuOpen(false); if (pathname === "/" && item.href !== "projects") scrollToSection(item.href); }} />
                 ))}
               </nav>
 
               {/* Desktop Right Actions & Mobile Menu */}
               <div className="flex items-center gap-4 shrink-0 mb-1">
                 <div className="hidden xl:block">
-                  <VengeanceButton onClick={() => scrollToSection("contact")} size="sm">
-                    Hire Me
+                  <VengeanceButton {...(site.visibility.contact ? { onClick: () => scrollToSection("contact") } : { href: "mailto:" + personalInfo.email })} size="sm">
+                    {site.navigation.hire}
                   </VengeanceButton>
                 </div>
                 {/* Mobile Menu Button */}
@@ -195,7 +198,7 @@ export default function Navbar() {
                 const isActive = isItemActive(item.href);
                 return (
                   <Link
-                    key={item.label}
+                    key={item.href}
                     to={item.href === "projects" ? "/projects" : `/#${item.href}`}
                     aria-current={isActive ? "page" : undefined}
                     className={`flex items-center gap-4 p-4 rounded-xl transition-colors ${isActive ? "bg-[#0A84FF]/10 text-[#0A84FF] border border-[#0A84FF]/20" : "text-[#8B949E] hover:text-white hover:bg-[#21262D] border border-transparent"}`}
@@ -210,8 +213,8 @@ export default function Navbar() {
               <div className="h-px bg-[#30363D]/60 my-4" />
               
               <div className="flex justify-center mt-2">
-                <VengeanceButton onClick={() => scrollToSection("contact")}>
-                  Hire Me
+                <VengeanceButton {...(site.visibility.contact ? { onClick: () => scrollToSection("contact") } : { href: "mailto:" + personalInfo.email })}>
+                  {site.navigation.hire}
                 </VengeanceButton>
               </div>
             </nav>

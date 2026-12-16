@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import { useEffect, useState } from "react";
 import { api } from "./api";
@@ -6,11 +6,10 @@ import { api } from "./api";
 import AdminLayout  from "./components/AdminLayout";
 import Login        from "./pages/Login";
 import Overview     from "./pages/Overview";
-import Personal     from "./pages/Personal";
-import Skills       from "./pages/Skills";
-import Experience   from "./pages/Experience";
-import Projects     from "./pages/Projects";
+import ContentEditor from "./pages/ContentEditor";
+import "./admin.css";
 import Messages     from "./pages/Messages";
+import { sectionPaths } from "../../shared/portfolio";
 
 function ProtectedLayout({ unread }) {
   const { admin, loading } = useAuth();
@@ -32,9 +31,10 @@ export default function AdminRouter() {
 
   useEffect(() => {
     if (!admin) return;
-    api.getMessageStats()
-      .then(d => setUnread(d.unread))
-      .catch(() => {});
+    const refresh = () => api.getMessageStats().then(d => setUnread(d.unread)).catch(() => {});
+    refresh();
+    const timer = setInterval(refresh, 15000);
+    return () => clearInterval(timer);
   }, [admin]);
 
   return (
@@ -42,10 +42,9 @@ export default function AdminRouter() {
       <Route path="login" element={<Login />} />
       <Route element={<ProtectedLayout unread={unread} />}>
         <Route index             element={<Overview />} />
-        <Route path="personal"   element={<Personal />} />
-        <Route path="skills"     element={<Skills />} />
-        <Route path="experience" element={<Experience />} />
-        <Route path="projects"   element={<Projects />} />
+        {Object.entries(sectionPaths).map(([section, path]) => (
+          <Route key={section} path={path} element={<ContentEditor key={section} section={section} />} />
+        ))}
         <Route path="messages"   element={<Messages />} />
         <Route path="*"          element={<Navigate to="/admin" replace />} />
       </Route>

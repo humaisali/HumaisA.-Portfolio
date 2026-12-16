@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { stats } from "../data/index";
+import { usePortfolio } from "../context/PortfolioContext";
 
 function Counter(props) {
   var target = props.target;
@@ -26,8 +26,9 @@ function Counter(props) {
 }
 
 export default function StatsStrip() {
+  const { stats } = usePortfolio();
   return (
-    <div className="relative z-10 border-y border-[#30363D]/50">
+    <div id="stats" className="relative z-10 border-y border-[#30363D]/50">
       <div className="px-6 py-8 mx-auto max-w-7xl lg:px-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-0 md:divide-x md:divide-[#30363D]/50">
           {stats.map(function(s, i) {

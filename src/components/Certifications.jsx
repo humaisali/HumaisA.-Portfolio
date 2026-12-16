@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { certifications } from "../data/index";
+import { usePortfolio } from "../context/PortfolioContext";
 import ExpandableBentoGrid from "./ExpandableBentoGrid";
 import { FiAward } from "react-icons/fi";
 
@@ -18,6 +18,7 @@ const LogoImage = ({ src, alt }) => {
 };
 
 export default function Certifications() {
+  const { certifications, site } = usePortfolio();
   const items = certifications.map((cert) => ({
     ...cert,
     icon: <LogoImage src={cert.logoUrl} alt={cert.subtitle} />,
@@ -35,8 +36,8 @@ export default function Certifications() {
           viewport={{ once: true }}
           className="flex flex-col items-center mb-12 sm:mb-20"
         >
-          <span className="text-[#0A84FF] font-mono text-xs tracking-[0.3em] uppercase mb-3">My achievements</span>
-          <h2 className="text-4xl sm:text-5xl font-black text-white"><span className="gradient-text">Certifications</span></h2>
+          <span className="text-[#0A84FF] font-mono text-xs tracking-[0.3em] uppercase mb-3">{site.sectionCaptions.certifications}</span>
+          <h2 className="text-4xl sm:text-5xl font-black text-white"><span className="gradient-text">{site.headings.certifications}</span></h2>
           <div className="w-20 h-1 rounded-full mt-4" style={{ background: "linear-gradient(90deg, #0A84FF, #00D4FF)" }} />
         </motion.div>
 

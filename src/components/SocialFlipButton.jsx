@@ -10,21 +10,11 @@ import {
 } from "react-icons/fa";
 import { SiLeetcode } from "react-icons/si";
 
-import { personalInfo } from "../data/index";
+import { usePortfolio } from "../context/PortfolioContext";
 
 function cn(...classes) {
     return classes.filter(Boolean).join(" ");
 }
-
-const defaultItems = [
-    { letter: "C", icon: <FaGithub />, label: "Github", href: personalInfo.github },
-    { letter: "O", icon: <FaLinkedin />, label: "LinkedIn", href: personalInfo.linkedin },
-    { letter: "N", icon: <SiLeetcode />, label: "LeetCode", href: personalInfo.leetcode },
-    { letter: "T", icon: <FaInstagram />, label: "Instagram", href: "https://www.instagram.com/localhost.5173/" },
-    { letter: "A", icon: <FaWhatsapp />, label: "WhatsApp", href: personalInfo.whatsapp || "#" },
-    { letter: "C", icon: <FaEnvelope />, label: "Email", href: `mailto:${personalInfo.email}` },
-    { letter: "T", icon: <FaDiscord />, label: "Discord", href: "https://discord.com/users/humais_ali" },
-];
 
 const SocialFlipNode = ({
     item,
@@ -121,12 +111,24 @@ const SocialFlipNode = ({
 };
 
 export default function SocialFlipButton({
-    items = defaultItems,
+    items,
     className,
     itemClassName,
     frontClassName,
     backClassName,
 }) {
+    const {personalInfo}=usePortfolio();
+const resolvedItems = [
+    { letter: "C", icon: <FaGithub />, label: "Github", href: personalInfo.github },
+    { letter: "O", icon: <FaLinkedin />, label: "LinkedIn", href: personalInfo.linkedin },
+    { letter: "N", icon: <SiLeetcode />, label: "LeetCode", href: personalInfo.leetcode },
+    { letter: "T", icon: <FaInstagram />, label: "Instagram", href: personalInfo.instagram },
+    { letter: "A", icon: <FaWhatsapp />, label: "WhatsApp", href: personalInfo.whatsapp || "#" },
+    { letter: "C", icon: <FaEnvelope />, label: "Email", href: `mailto:${personalInfo.email}` },
+    { letter: "T", icon: <FaDiscord />, label: "Discord", href: personalInfo.discord },
+];
+
+
     const [isHovered, setIsHovered] = useState(false);
     const [tooltipIndex, setTooltipIndex] = useState(null);
 
@@ -149,7 +151,7 @@ export default function SocialFlipButton({
                     setTooltipIndex(null);
                 }}
             >
-                {items.map((item, index) => (
+                {(items || resolvedItems).map((item, index) => (
                     <SocialFlipNode
                         key={index}
                         item={item}

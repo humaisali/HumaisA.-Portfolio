@@ -16,8 +16,10 @@ function MessageCard({ msg, onDelete, onRead, onReplied }) {
       }`}
     >
       {/* Header row */}
-      <div
-        className="flex items-center gap-3 px-5 py-4 cursor-pointer select-none"
+      <button
+        type="button"
+        aria-expanded={expanded}
+        className="flex w-full items-center gap-3 px-5 py-4 text-left cursor-pointer select-none"
         onClick={() => { setExpanded(p => !p); if (!msg.read) onRead(msg._id); }}
       >
         {/* Unread dot */}
@@ -41,7 +43,7 @@ function MessageCard({ msg, onDelete, onRead, onReplied }) {
           </span>
           {expanded ? <FiChevronUp size={14} className="text-[#8B949E]" /> : <FiChevronDown size={14} className="text-[#8B949E]" />}
         </div>
-      </div>
+      </button>
 
       {/* Expanded content */}
       <AnimatePresence>
@@ -59,8 +61,7 @@ function MessageCard({ msg, onDelete, onRead, onReplied }) {
               </p>
               <div className="flex flex-wrap gap-2">
                 <a
-                  href={`mailto:${msg.email}?subject=Re: ${msg.subject}`}
-                  onClick={() => onReplied(msg._id)}
+                  href={`mailto:${msg.email}?subject=${encodeURIComponent(`Re: ${msg.subject}`)}`}
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0A84FF] hover:bg-[#0066CC] text-white text-xs font-semibold transition-colors"
                 >
                   <FiMessageSquare size={12} /> Reply via Email
@@ -106,7 +107,7 @@ export default function Messages() {
     try {
       const updated = await api.markRead(id);
       setMessages(p => p.map(m => m._id === id ? updated : m));
-    } catch { /* silent */ }
+    } catch (err) { showToast(err.message, "error"); }
   }
 
   async function handleReplied(id) {

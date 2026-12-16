@@ -2,10 +2,12 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiMail, FiMapPin, FiLinkedin, FiSend, FiArrowUpRight, FiCheck, FiCopy } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { personalInfo } from "../data/index";
+import { usePortfolio } from "../context/PortfolioContext";
+import {request} from "../admin/api";
 import StaggerText from "./StaggerText";
 
 export default function Contact() {
+  const { personalInfo, site } = usePortfolio();
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
@@ -15,18 +17,14 @@ export default function Contact() {
     setForm(prev => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setStatus("sending");
-    setTimeout(() => {
-      setStatus("success");
-      setForm({ name: "", email: "", subject: "", message: "" });
-      setTimeout(() => setStatus(""), 4000);
-    }, 1500);
+    try { await request("POST", "/messages", form); setStatus("success"); setForm({name:"",email:"",subject:"",message:""}); } catch(error) { setStatus(error.message); }
   }
 
-  function handleCopyEmail() {
-    navigator.clipboard.writeText(personalInfo.email);
+  async function handleCopyEmail() {
+    try { await navigator.clipboard.writeText(personalInfo.email); } catch { setStatus("Could not copy. Please select and copy the email address."); return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
@@ -44,7 +42,7 @@ export default function Contact() {
           className="flex flex-col items-center mb-12 sm:mb-20"
         >
           <span className="text-[#0A84FF] font-mono text-xs tracking-[0.3em] uppercase mb-3">Let's build together</span>
-          <h2 className="text-4xl sm:text-5xl font-black text-white">Get In <span className="gradient-text">Touch</span></h2>
+          <h2 className="text-4xl sm:text-5xl font-black text-white"><span className="gradient-text">{site.headings.contact}</span></h2>
           <div className="w-20 h-1 rounded-full mt-4" style={{ background: "linear-gradient(90deg, #0A84FF, #00D4FF)" }} />
         </motion.div>
 
@@ -59,11 +57,11 @@ export default function Contact() {
           >
             <div>
               <h3 className="text-xl sm:text-2xl font-bold text-white mb-3">
-                Let's create something <span className="gradient-text">amazing</span>
+                <span className="gradient-text">{site.contactTitle}</span>
               </h3>
               <p className="text-[#8B949E] leading-relaxed text-sm mb-6">
                 <StaggerText delay={0.2} divideBy="word">
-                  I'm open to internships, freelance projects, collaborations, and interesting conversations about AI and web development.
+                  {site.contactIntro}
                 </StaggerText>
               </p>
             </div>
@@ -271,12 +269,13 @@ export default function Contact() {
                           exit={{ opacity: 0, y: 20 }}
                           className="flex items-center gap-2"
                         >
-                          <span>Send Message</span>
+                          <span>{site.callsToAction.sendMessage}</span>
                           <FiSend size={18} />
                         </motion.div>
                       )}
                     </AnimatePresence>
                   </motion.button>
+                {status && !["sending","success"].includes(status) && <p role="alert" className="mt-4 text-sm text-red-300">{status}</p>}
                 </form>
               </div>
             </div>

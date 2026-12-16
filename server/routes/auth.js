@@ -1,40 +1,13 @@
-import express from "express";
-import jwt from "jsonwebtoken";
-
-const router = express.Router();
-
-// POST /api/auth/login
-router.post("/login", (req, res) => {
-  const { username, password } = req.body;
-
-  const validUsername = username === process.env.ADMIN_USERNAME;
-  const validPassword = password === process.env.ADMIN_PASSWORD;
-
-  if (!validUsername || !validPassword) {
-    return res.status(401).json({ message: "Invalid credentials" });
-  }
-
-  const token = jwt.sign(
-    { username, role: "admin" },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
-
-  res.json({ token, username });
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import {matches,credentialVersion} from '../credentials.js';
+import {authMiddleware} from '../middleware/auth.js';
+const router=express.Router();
+router.post('/login',(req,res)=>{
+ if(!process.env.ADMIN_USERNAME||!process.env.ADMIN_PASSWORD||!process.env.JWT_SECRET)return res.status(503).json({message:'Admin credentials are not configured on the server.'});
+ if(!matches(req.body.username,process.env.ADMIN_USERNAME)||!matches(req.body.password,process.env.ADMIN_PASSWORD))return res.status(401).json({message:'Invalid credentials'});
+ const username=process.env.ADMIN_USERNAME;
+ res.json({token:jwt.sign({username,role:'admin',version:credentialVersion()},process.env.JWT_SECRET,{expiresIn:'12h'}),username});
 });
-
-// GET /api/auth/verify
-router.get("/verify", (req, res) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith("Bearer ")) {
-    return res.status(401).json({ valid: false });
-  }
-  try {
-    const decoded = jwt.verify(authHeader.split(" ")[1], process.env.JWT_SECRET);
-    res.json({ valid: true, username: decoded.username });
-  } catch {
-    res.status(401).json({ valid: false });
-  }
-});
-
+router.get('/verify',authMiddleware,(req,res)=>res.json({valid:true,username:req.admin.username}));
 export default router;

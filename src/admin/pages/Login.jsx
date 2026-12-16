@@ -63,11 +63,11 @@ export default function Login() {
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             {/* Username */}
             <div>
-              <label className="text-[#8B949E] font-mono text-xs uppercase tracking-widest mb-2 block">Username</label>
+              <label className="text-[#8B949E] font-mono text-xs uppercase tracking-widest mb-2 block" htmlFor="admin-username">Username</label>
               <div className="relative">
                 <FiUser size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8B949E]" />
                 <input
-                  type="text"
+                  id="admin-username" autoComplete="username" type="text"
                   value={form.username}
                   onChange={(e) => setForm(p => ({ ...p, username: e.target.value }))}
                   required
@@ -79,18 +79,18 @@ export default function Login() {
 
             {/* Password */}
             <div>
-              <label className="text-[#8B949E] font-mono text-xs uppercase tracking-widest mb-2 block">Password</label>
+              <label className="text-[#8B949E] font-mono text-xs uppercase tracking-widest mb-2 block" htmlFor="admin-password">Password</label>
               <div className="relative">
                 <FiLock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8B949E]" />
                 <input
-                  type={showPw ? "text" : "password"}
+                  id="admin-password" autoComplete="current-password" type={showPw ? "text" : "password"}
                   value={form.password}
                   onChange={(e) => setForm(p => ({ ...p, password: e.target.value }))}
                   required
                   placeholder="••••••••"
                   className="w-full bg-[#161B22] border border-[#30363D] text-white rounded-lg pl-10 pr-10 py-3 text-sm font-mono focus:outline-none focus:border-[#0A84FF] transition-colors placeholder-[#30363D]"
                 />
-                <button type="button" onClick={() => setShowPw(p => !p)}
+                <button aria-label={showPw ? "Hide password" : "Show password"} type="button" onClick={() => setShowPw(p => !p)}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8B949E] hover:text-white transition-colors bg-transparent border-none cursor-pointer">
                   {showPw ? <FiEyeOff size={15} /> : <FiEye size={15} />}
                 </button>

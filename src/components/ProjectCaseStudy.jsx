@@ -1,5 +1,5 @@
 import { FiArrowDown, FiCheck, FiImage } from "react-icons/fi";
-import { sampleDevelopmentProcess, sampleGallery } from "../data/projectCaseStudies";
+
 
 export const caseStudySections = [
   ["overview", "Overview"], ["problem", "Problem & goals"], ["solution", "The solution"],
@@ -36,8 +36,8 @@ export function CaseStudySummary({ study }) {
 }
 
 export default function ProjectCaseStudy({ project, study }) {
-  const process = study.process || sampleDevelopmentProcess;
-  const gallery = study.gallery || sampleGallery;
+  const process = study.process || [];
+  const gallery = study.gallery || [];
   return (
     <div className="min-w-0">
       <Section id="overview" number="01" title="Project overview">
