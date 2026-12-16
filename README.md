@@ -259,9 +259,12 @@ After first login, click **Seed** in each section to populate the database with 
 1. Create a new **Web Service** at [render.com](https://render.com)
 2. Connect GitHub repository
 3. Set root directory to `server`
-4. Build command: `npm install`
+4. Build command: `npm ci --omit=dev`
 5. Start command: `npm start`
-6. Add all `server/.env` variables in the Render dashboard
+6. Configure `MONGODB_URI`, `JWT_SECRET`, `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the service environment. Render supplies `PORT`.
+7. Set the health check path to `/api/health`. It returns HTTP 200 while the process can serve HTTP and reports `degraded` during a database outage. Use `/api/ready` to check database readiness.
+
+If MongoDB is unavailable at startup, the API keeps listening and retries with a delay capped at 30 seconds. Database requests return HTTP 503 until recovery. If retries persist, check the connection string, database credentials and Atlas network access. After changing a Render environment variable, deploy the updated environment.
 
 ---
 
