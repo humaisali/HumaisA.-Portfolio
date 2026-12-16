@@ -1,119 +1,26 @@
-# 🛡️ Humais Portfolio — Admin Dashboard
+# Portfolio admin audit and editing guide
 
-A full-featured admin dashboard to manage your portfolio content live from the browser.
+Open [Admin Dashboard](https://engineerhumais.vercel.app/admin) and sign in with the account configured on Render. Open an editor, make your changes, then select **Save changes**. The editor confirms the save after MongoDB acknowledges it. **View portfolio** opens the public site so you can check the result.
 
----
+| Dashboard editor | Public portfolio coverage |
+| --- | --- |
+| Personal & hero | Display name, animated roles, tagline, headline, hero and About bios, headshot, résumé, profile facts, availability, contact information and social links |
+| Site settings | Navigation, homepage headings and captions, section visibility, featured and collection copy, footer, loader, chatbot title and greeting, calls to action and browser metadata |
+| Projects & case studies | Featured cards, collection cards, category and search values, publishing, URLs, source and demo links, preview image and complete case-study content, including the gallery |
+| Skills | Lists, categories and proficiency levels |
+| Experience | Work timeline, dates, company, role, type, description, accent color and technologies |
+| Education | Schools, qualifications and dates in About |
+| Certifications | Cards, issuing organizations, artwork, PDF previews and verification links |
+| Statistics | Counter labels, values and suffixes. Enable **Stats** under **Site settings → Visibility** to render the counters on the homepage |
+| Messages | Contact-form submissions, unread and replied filters, read status, reply links and message deletion |
+| Overview | Content and inbox counts, API status and database status |
 
-## 📁 Folder Structure
+List editors support adding, removing and reordering. A project slug sets its public URL, so changing an existing slug changes the address visitors use. Images, résumé files and certificates take a public HTTP(S) URL or a path to an asset already deployed with the site. The footer and contact surfaces share the same profile links and details.
 
-```
-src/
-├── admin/
-│   ├── api.js                  ← Centralized API service
-│   ├── AdminRouter.jsx         ← Route definitions
-│   ├── App.jsx                 ← Updated root App (replace src/App.jsx)
-│   ├── admin.css               ← Extra styles (append to src/index.css)
-│   ├── context/
-│   │   └── AuthContext.jsx     ← JWT auth state
-│   ├── components/
-│   │   ├── AdminLayout.jsx     ← Layout with topbar
-│   │   ├── Sidebar.jsx         ← Nav sidebar
-│   │   └── UI.jsx              ← Shared components
-│   └── pages/
-│       ├── Login.jsx
-│       ├── Overview.jsx
-│       ├── Personal.jsx
-│       ├── Skills.jsx
-│       ├── Experience.jsx
-│       ├── Projects.jsx
-│       └── Messages.jsx
-server/                         ← Express + MongoDB backend
-```
+The API loads the existing Atlas collections on first startup and initializes the editor document once. The standalone contact inbox continues to use the messages collection. An editor opened before another save will ask you to reload when its revision is stale. Public pages refresh after a save within the same origin and periodically for other visitors.
 
----
+## Verification
 
-## ⚙️ Setup Steps
-
-### 1. Install dependencies (portfolio frontend)
-```bash
-npm install react-router-dom
-```
-
-### 2. Replace src/App.jsx
-Copy `admin/App.jsx` → `src/App.jsx`
-
-### 3. Move the admin folder
-Place the entire `admin/` folder inside `src/`:
-```
-src/admin/
-```
-
-### 4. Add admin styles
-Append `admin/admin.css` contents to `src/index.css`
-
-### 5. Add environment variable
-In your portfolio `.env`:
-```
-VITE_API_URL=http://localhost:5000/api
-```
-
-### 6. Start the backend
-```bash
-cd server
-cp .env.example .env    # fill in MongoDB URI, JWT_SECRET, ADMIN_PASSWORD
-npm install
-npm run dev             # runs on port 5000
-```
-
-### 7. Start the frontend
-```bash
-npm run dev             # runs on port 5173
-```
-
----
-
-## 🔐 Login
-
-Visit: `http://localhost:5173/admin`
-
-Credentials are set in `server/.env`:
-```
-ADMIN_USERNAME=humais
-ADMIN_PASSWORD=admin123   ← change this!
-```
-
----
-
-## 🌱 Seeding Initial Data
-
-After first login, go to each section and click **"Seed"** to populate your existing portfolio data into MongoDB:
-
-1. Overview → note the empty stats
-2. Personal → click **Seed Data**
-3. Skills → click **Seed**
-4. Experience → click **Seed**
-5. Projects → click **Seed**
-
----
-
-## 🚀 Production
-
-- Deploy backend to **Railway** / **Render** / **VPS**
-- Set `VITE_API_URL=https://your-backend.com/api` in Vercel env vars
-- Add your production domain to `server/index.js` CORS origins
-
----
-
-## 📡 API Endpoints
-
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/login` | ✗ | Get JWT token |
-| GET | `/api/personal` | ✗ | Public personal info |
-| PUT | `/api/personal` | ✓ | Update personal info |
-| GET/POST/PUT/DELETE | `/api/skills` | CRUD | Manage skills |
-| GET/POST/PUT/DELETE | `/api/experience` | CRUD | Manage experience |
-| GET/POST/PUT/DELETE | `/api/projects` | CRUD | Manage projects |
-| POST | `/api/messages` | ✗ | Submit contact form |
-| GET/DELETE/PATCH | `/api/messages` | ✓ | Manage inbox |
-| GET | `/api/stats` | ✗ | Dashboard overview counts |
+- The public homepage, project collection, project detail and admin routes were exercised in the browser. All eight editors loaded, and a homepage edit made in the browser reached the open public tab.
+- All eight section saves were verified through the authenticated API, the public API and direct reads of an isolated MongoDB Atlas database. The edited content survived an API restart. The checks also covered legacy migration, draft projects, concurrent-save protection and the contact inbox lifecycle.
+- The chatbot uses the published portfolio and can answer common questions from that data when Gemini is unavailable. Set `GEMINI_API_KEY` on Render to enable model-generated responses.

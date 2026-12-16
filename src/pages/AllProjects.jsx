@@ -1,11 +1,13 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { FiArrowLeft, FiSearch } from "react-icons/fi";
-import { projects } from "../data/index";
+import { usePortfolio } from "../context/PortfolioContext";
 import ProjectCard from "../components/ProjectCard";
 
-const categories = ["All", ...new Set(projects.map(project => project.category))];
+
 
 export default function AllProjects() {
+  const { projects, site } = usePortfolio();
+  const categories = ["All", ...new Set(projects.map(project => project.category))];
   const [params, setParams] = useSearchParams();
   const query = params.get("q") || "";
   const category = categories.includes(params.get("category")) ? params.get("category") : "All";
@@ -25,8 +27,8 @@ export default function AllProjects() {
       <div className="mb-12 mt-10 grid items-end gap-8 md:grid-cols-[1fr_auto]">
         <div>
           <p className="project-eyebrow">The project collection</p>
-          <h1 className="text-5xl font-black tracking-tight text-white sm:text-6xl">Ideas turned into<br /><span className="gradient-text">working products.</span></h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-[#a0aab7]">Explore my AI applications, developer tools, and client work. Open a project to see what it does and how it was built.</p>
+          <h1 className="text-5xl font-black tracking-tight text-white sm:text-6xl">{site.collectionTitle}</h1>
+          <p className="mt-6 max-w-2xl text-base leading-8 text-[#a0aab7]">{site.collectionDescription}</p>
         </div>
         <div className="flex gap-8 border-l border-[#30363D] pl-6 font-mono">
           <div><p className="text-3xl text-white">{String(projects.length).padStart(2, "0")}</p><p className="mt-2 text-xs text-[#a0aab7]">Projects</p></div>

@@ -4,7 +4,7 @@
 
 ### A full-stack, AI-powered developer portfolio with an admin dashboard and AI chatbot
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-humaissoftneer.vercel.app-0A84FF?style=for-the-badge&logo=vercel&logoColor=white)](https://humaissoftneer.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-engineerhumais.vercel.app-0A84FF?style=for-the-badge&logo=vercel&logoColor=white)](https://engineerhumais.vercel.app/)
 [![React](https://img.shields.io/badge/React%2018-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://mongodb.com/)
@@ -18,7 +18,7 @@
 
 A production-grade personal portfolio built from scratch as a full-stack application. Beyond just displaying projects, it includes a live admin dashboard to manage all portfolio content without touching code, an AI-powered chatbot assistant trained on portfolio context, and a complete REST API backend with MongoDB.
 
-**Live:** [humaissoftneer.vercel.app](https://humaissoftneer.vercel.app/)
+**Live:** [engineerhumais.vercel.app](https://engineerhumais.vercel.app/)
 
 ---
 
@@ -167,14 +167,14 @@ MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/portfolio
 JWT_SECRET=your_super_secret_jwt_key
 ADMIN_USERNAME=humais
 ADMIN_PASSWORD=your_secure_password
-CLIENT_ORIGIN=http://localhost:5173
+CLIENT_ORIGINS=http://localhost:5173
+GEMINI_API_KEY=your_optional_server_side_gemini_key
 ```
 
 Create `.env` in the root directory:
 
 ```
 VITE_API_URL=http://localhost:5000/api
-VITE_GEMINI_API_KEY=your_gemini_api_key
 ```
 
 ### Running Locally
@@ -196,22 +196,7 @@ The portfolio includes a fully featured admin panel accessible at `/admin`.
 
 **Login credentials** are set in `server/.env` via `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
 
-### Admin Pages
-
-| Page | Description |
-|---|---|
-| **Overview** | Live stats — projects, skills, experience, message count |
-| **Personal** | Edit name, bio, roles, links, about paragraphs |
-| **Skills** | Add, edit, delete skills with level slider |
-| **Experience** | Full CRUD for work and education timeline entries |
-| **Projects** | Manage projects with category, GitHub, live links, featured toggle |
-| **Messages** | Inbox for contact form submissions — mark read, mark replied, delete |
-
-### Seeding Initial Data
-
-After first login, click **Seed** in each section to populate the database with the default portfolio content.
-
----
+See the [admin editing guide and audit](src/admin/README.md) for the public sections managed by each editor and the Atlas verification.
 
 ## API Endpoints
 
@@ -251,7 +236,7 @@ After first login, click **Seed** in each section to populate the database with 
 1. Push repository to GitHub
 2. Import project at [vercel.com](https://vercel.com)
 3. Set root directory to `/` (project root)
-4. Add environment variables: `VITE_API_URL` and `VITE_GEMINI_API_KEY`
+4. The repository rewrites `/api` to Render. Set `VITE_API_URL` only when using a different backend.
 5. Deploy
 
 ### Backend — Render
@@ -274,7 +259,7 @@ If MongoDB is unavailable at startup, the API keeps listening and retries with a
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/humaisaliskytechdeveloper)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white)](https://github.com/humaisali)
-[![Portfolio](https://img.shields.io/badge/Portfolio-0A84FF?style=flat&logo=vercel&logoColor=white)](https://humaissoftneer.vercel.app/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-0A84FF?style=flat&logo=vercel&logoColor=white)](https://engineerhumais.vercel.app/)
 
 ---
 

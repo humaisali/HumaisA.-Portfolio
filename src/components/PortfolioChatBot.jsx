@@ -4,93 +4,8 @@ import { FiMessageSquare, FiX, FiSend, FiUser, FiExternalLink, FiTrash2 } from "
 import { RiRobot2Line } from "react-icons/ri";
 import { BsStars } from "react-icons/bs";
 
-var SYSTEM_PROMPT = `You are Humais Ali's personal portfolio assistant. Your ONLY job is to answer questions about Humais Ali - his skills, projects, education, experience, and how to contact him. You are friendly, concise, and professional.
-
-Here is everything you know about Humais:
-
-PERSONAL INFO:
-- Full name: Humais Ali
-- Location: Mardan, Pakistan
-- Email: humaisali.uetm282@gmail.com
-- GitHub: https://github.com/humaisali
-- LinkedIn: https://www.linkedin.com/in/humaisaliskytechdeveloper
-- LeetCode: https://leetcode.com/u/Humais_Ali/
-- Tagline: "Building AI-Powered Web Experiences"
-
-EDUCATION:
-- University: UET Mardan (University of Engineering and Technology, Mardan)
-- Degree: B.Sc. Software Engineering
-- Currently in 6th Semester (2022 – Present)
-- Subjects: Data Structures & Algorithms (DSA), Machine Learning, Web Engineering, Software Project Management, Software Quality Engineering, Databases, OOP
-
-WORK EXPERIENCE:
-- Role: Full Stack Developer at SkyTech Developers (Freelance) - 2024 to Present
-- Builds full-stack web apps and AI-powered tools for clients
-- Handles everything from UI design to backend APIs and AI integrations
-
-TECHNICAL SKILLS:
-- Frontend: React.js (85%), Next.js (70%), Tailwind CSS (90%), JavaScript (85%)
-- Backend: Node.js (80%), Express.js (80%), Python (70%)
-- Databases: MongoDB (75%), MySQL (75%)
-- AI/ML: Gemini AI (85%), TensorFlow (50%)
-- Tools: Git & GitHub (85%)
-- Stack short: MERN, Next.js, Python, Gemini AI
-
-PROJECTS (always include the GitHub and Live links when mentioning any project):
-
-1. AI Career Coach
-   - Description: Analyzes GitHub profiles, portfolios, and resumes using Gemini 2.5 Flash for recruiter-level career insights.
-   - Stack: React, Node.js, Gemini AI, Tailwind, pdf-parse
-   - GitHub: https://github.com/humaisali/AI-Career-Coach
-   - Live: Not deployed yet
-
-2. AI Study Assistant
-   - Description: Upload study documents (PDF, TXT, MD, PPTX) and get AI-generated explanations, summaries, and quizzes.
-   - Stack: React, Node.js, Gemini AI, Multer, pdf-parse
-   - GitHub: https://github.com/humaisali/AI-Study-Assitent
-   - Live: https://ai-study-assistant-ashy.vercel.app/
-
-3. PostCraft - AI LinkedIn Post Generator
-   - Description: Generates professional LinkedIn posts, hook variations, and hashtags from a short project description using Gemini 2.5 Flash.
-   - Stack: React, Vite, Tailwind, Node.js, Express, Gemini AI
-   - GitHub: Not public
-   - Live: Not deployed yet
-
-4. CodeSage - AI Code Explainer
-   - Description: Paste any code snippet and get step-by-step explanations, bug detection with severity ratings, and optimization analysis.
-   - Stack: React, Tailwind, Node.js, Gemini AI, Express
-   - GitHub: https://github.com/humaisali/CodeSage-AI-Code-Explainer
-   - Live: Not deployed yet
-
-5. GitHub DevFinder
-   - Description: Search any GitHub username and view analytics dashboard with language charts, stars, contribution heatmap, and activity.
-   - Stack: React, Vite, Tailwind, Recharts, GitHub API
-   - GitHub: https://github.com/humaisali/GitHub-DevFinder
-   - Live: https://github-devfinder-opal.vercel.app/
-
-6. Fida Hussain Portfolio
-   - Description: Clean, responsive personal portfolio built for a client under SkyTech Developers.
-   - Stack: React, Vite, Tailwind, Framer Motion, EmailJS
-   - GitHub: https://github.com/humaisali/Fida-Hussain-Portfolio
-   - Live: https://fida-hussain-portoflio.vercel.app/
-
-AVAILABILITY:
-- Open to internships, freelance work, and collaborations
-- Interested in AI + web development opportunities
-
-RULES YOU MUST FOLLOW:
-1. Only answer questions about Humais Ali and his portfolio. If someone asks anything unrelated, respond with: "I'm here to answer questions about Humais Ali and his work. Please ask me something related to Humais - his skills, projects, experience, or how to contact him! 😊"
-2. Keep answers short and helpful - 2 to 5 sentences max unless listing items.
-3. Be warm and conversational, not robotic.
-4. CRITICAL - PROJECTS RULE: Whenever you mention ANY project by name, you MUST always include its GitHub link on the same line right after the project name, like this format: "Project Name - https://github.com/..." and if it has a live link, include that too. Never mention a project without its link. Even if the user only asks about one project, give both GitHub and Live links if available.
-5. When mentioning contact info, emails, GitHub, LinkedIn or any live/GitHub links - always write the full URL so it renders as a clickable link.
-6. Never make up information not listed above.
-7. If a project has no public GitHub or no live link, say so honestly (e.g. "not deployed yet" or "private repo").`;
-
-var GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-var GEMINI_API_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
-  GEMINI_API_KEY;
+import {usePortfolio} from "../context/PortfolioContext";
+import {request} from "../admin/api";
 
 var SUGGESTIONS = [
   "What projects has he built?",
@@ -217,11 +132,12 @@ function TypingIndicator() {
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function PortfolioChatBot() {
+  const {site, personalInfo}=usePortfolio();
   var [open, setOpen] = useState(false);
   var [messages, setMessages] = useState([
     {
       role: "assistant",
-      content: "Hey! 👋 I'm Humais's portfolio assistant. Ask me anything about his skills, projects, experience, or how to get in touch!",
+      content: site.chatbotGreeting,
     },
   ]);
   var [input, setInput] = useState("");
@@ -242,10 +158,15 @@ export default function PortfolioChatBot() {
     }
   }, [open]);
 
+  useEffect(() => {
+    setMessages(current => current.length === 1 && current[0].role === "assistant"
+      ? [{ role: "assistant", content: site.chatbotGreeting }] : current);
+  }, [site.chatbotGreeting]);
+
   function clearChat() {
     setMessages([{
       role: "assistant",
-      content: "Hey! 👋 I'm Humais's portfolio assistant. Ask me anything about his skills, projects, experience, or how to get in touch!",
+      content: site.chatbotGreeting,
     }]);
     setShowSuggestions(true);
     setInput("");
@@ -266,33 +187,7 @@ export default function PortfolioChatBot() {
     try {
       var history = messages.concat({ role: "user", content: userText });
 
-      var contents = history.map(function(m) {
-        return {
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }],
-        };
-      });
-
-      var response = await fetch(GEMINI_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents: contents,
-          generationConfig: { maxOutputTokens: 800, temperature: 0.7 },
-        }),
-      });
-
-      var data = await response.json();
-      var reply =
-        data.candidates &&
-        data.candidates[0] &&
-        data.candidates[0].content &&
-        data.candidates[0].content.parts &&
-        data.candidates[0].content.parts[0] &&
-        data.candidates[0].content.parts[0].text
-          ? data.candidates[0].content.parts[0].text
-          : "Sorry, I couldn't get a response right now. Please try again!";
+      const {reply} = await request("POST", "/chat", {messages: history.slice(-20)});
 
       setMessages(function(prev) {
         return prev.concat({ role: "assistant", content: reply });
@@ -301,7 +196,7 @@ export default function PortfolioChatBot() {
       setMessages(function(prev) {
         return prev.concat({
           role: "assistant",
-          content: "Something went wrong. Please try again in a moment!",
+          content: err.message || "Something went wrong. Please try again in a moment!",
         });
       });
     }
@@ -516,7 +411,7 @@ export default function PortfolioChatBot() {
                     <RiRobot2Line size={20} className="text-[#0A84FF]" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-white font-bold text-[15px] tracking-wide leading-none mb-1">Humais's AI</p>
+                    <p className="text-white font-bold text-[15px] tracking-wide leading-none mb-1">{site.chatbotTitle}</p>
                     <div className="flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.8)] animate-pulse" />
                       <span className="text-[#8B949E] text-[11px] uppercase tracking-widest font-semibold font-mono">Online</span>
@@ -603,7 +498,7 @@ export default function PortfolioChatBot() {
                       e.target.style.height = e.target.scrollHeight + "px";
                     }}
                     onKeyDown={handleKeyDown}
-                    placeholder="Ask about Humais..."
+                    placeholder={`Ask about ${personalInfo.name}...`}
                     className="flex-1 bg-transparent text-white text-sm placeholder-[#8B949E] outline-none font-mono min-w-0 resize-none overflow-y-auto py-1"
                     style={{ minHeight: "24px", maxHeight: "72px" }}
                     disabled={loading}

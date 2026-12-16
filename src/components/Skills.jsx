@@ -1,12 +1,15 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { skills } from "../data/index";
+import { usePortfolio } from "../context/PortfolioContext";
 import VengeanceButton from "./VengeanceButton";
 
-var categories = ["Frontend", "Backend", "Database", "AI/ML", "Tools"];
+
 
 export default function Skills() {
-  const [activeTab, setActiveTab] = useState(categories[0]);
+  const { skills, site } = usePortfolio();
+  const categories = [...new Set(skills.map(skill => skill.category))];
+  const [selectedTab, setActiveTab] = useState("");
+  const activeTab = categories.includes(selectedTab) ? selectedTab : categories[0];
 
   const renderCategoryCard = (cat, ci, isMobile) => {
     var catSkills = skills.filter(function(s) { return s.category === cat; });
@@ -66,8 +69,8 @@ export default function Skills() {
           viewport={{ once: true }}
           className="flex flex-col items-center mb-10 sm:mb-20"
         >
-          <span className="text-[#0A84FF] font-mono text-xs tracking-[0.3em] uppercase mb-3">What I use</span>
-          <h2 className="text-4xl sm:text-5xl font-black text-white">Tech <span className="gradient-text">Stack</span></h2>
+          <span className="text-[#0A84FF] font-mono text-xs tracking-[0.3em] uppercase mb-3">{site.sectionCaptions.skills}</span>
+          <h2 className="text-4xl sm:text-5xl font-black text-white"><span className="gradient-text">{site.headings.skills}</span></h2>
           <div className="w-20 h-1 rounded-full mt-4" style={{ background: "linear-gradient(90deg, #0A84FF, #00D4FF)" }} />
         </motion.div>
 

@@ -7,8 +7,12 @@ import {
 import { useAuth } from "../context/AuthContext";
 
 const LINKS = [
+  {to:"/admin/stats",icon:FiGrid,label:"Statistics"},
+  {to:"/admin/site",icon:FiGrid,label:"Site settings"},
+  {to:"/admin/education",icon:FiBriefcase,label:"Education"},
+  {to:"/admin/certifications",icon:FiShield,label:"Certifications"},
   { to: "/admin",             icon: FiGrid,      label: "Overview"    },
-  { to: "/admin/personal",    icon: FiUser,      label: "Personal"    },
+  { to: "/admin/personal",    icon: FiUser,      label: "Personal & hero"    },
   { to: "/admin/skills",      icon: FiCode,      label: "Skills"      },
   { to: "/admin/experience",  icon: FiBriefcase, label: "Experience"  },
   { to: "/admin/projects",    icon: FiBox,       label: "Projects"    },

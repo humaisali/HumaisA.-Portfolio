@@ -8,14 +8,14 @@ const router = express.Router();
 router.post("/", async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
-    if (!name || !email || !subject || !message) {
-      return res.status(400).json({ message: "All fields are required" });
+    if ([name,email,subject,message].some(value=>typeof value!=="string" || !value.trim() || value.length>10000) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: "Enter a valid email and complete all fields (maximum 10,000 characters each)." });
     }
     const newMessage = new Message({ name, email, subject, message });
     await newMessage.save();
     res.status(201).json({ message: "Message sent successfully!" });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to complete the message request. Please try again." });
   }
 });
 
@@ -25,7 +25,7 @@ router.get("/", authMiddleware, async (req, res) => {
     const messages = await Message.find().sort({ createdAt: -1 });
     res.json(messages);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to complete the message request. Please try again." });
   }
 });
 
@@ -37,7 +37,7 @@ router.get("/stats", authMiddleware, async (req, res) => {
     const replied = await Message.countDocuments({ replied: true });
     res.json({ total, unread, replied });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to complete the message request. Please try again." });
   }
 });
 
@@ -48,7 +48,7 @@ router.patch("/:id/read", authMiddleware, async (req, res) => {
     if (!msg) return res.status(404).json({ message: "Message not found" });
     res.json(msg);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to complete the message request. Please try again." });
   }
 });
 
@@ -59,7 +59,7 @@ router.patch("/:id/replied", authMiddleware, async (req, res) => {
     if (!msg) return res.status(404).json({ message: "Message not found" });
     res.json(msg);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to complete the message request. Please try again." });
   }
 });
 
@@ -70,7 +70,7 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     if (!msg) return res.status(404).json({ message: "Message not found" });
     res.json({ message: "Message deleted" });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to complete the message request. Please try again." });
   }
 });
 

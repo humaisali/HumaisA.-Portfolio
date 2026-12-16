@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://humaissoftneer.vercel.app/</loc>
+    <loc>https://engineerhumais.vercel.app/</loc>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
-  <url><loc>https://humaissoftneer.vercel.app/projects</loc></url>
-  <url><loc>https://humaissoftneer.vercel.app/projects/ai-career-coach</loc></url>
-  <url><loc>https://humaissoftneer.vercel.app/projects/ai-study-assistant</loc></url>
-  <url><loc>https://humaissoftneer.vercel.app/projects/postcraft</loc></url>
-  <url><loc>https://humaissoftneer.vercel.app/projects/codesage</loc></url>
-  <url><loc>https://humaissoftneer.vercel.app/projects/github-devfinder</loc></url>
-  <url><loc>https://humaissoftneer.vercel.app/projects/fida-hussain-portfolio</loc></url>
+  <url><loc>https://engineerhumais.vercel.app/projects</loc></url>
+  <url><loc>https://engineerhumais.vercel.app/projects/ai-career-coach</loc></url>
+  <url><loc>https://engineerhumais.vercel.app/projects/ai-study-assistant</loc></url>
+  <url><loc>https://engineerhumais.vercel.app/projects/postcraft</loc></url>
+  <url><loc>https://engineerhumais.vercel.app/projects/codesage</loc></url>
+  <url><loc>https://engineerhumais.vercel.app/projects/github-devfinder</loc></url>
+  <url><loc>https://engineerhumais.vercel.app/projects/fida-hussain-portfolio</loc></url>
 </urlset>

@@ -1,63 +1,23 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-
-function getToken() {
-  return localStorage.getItem("admin_token");
+const configured = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+export const API_BASE = configured.endsWith('/api') ? configured : `${configured}/api`;
+export async function request(method, path, body, authenticated = false) {
+ const headers = body === undefined ? {} : { 'Content-Type':'application/json' };
+ if(authenticated){const token=localStorage.getItem('admin_token');if(token)headers.Authorization=`Bearer ${token}`;}
+ let res;
+ try{res=await fetch(`${API_BASE}${path}`,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)});}
+ catch {throw new Error('Cannot reach the portfolio server. Please try again or check the API configuration.');}
+ const data=await res.json().catch(()=>{throw new Error('The API returned an invalid response. Check the server URL.');});
+ if(!res.ok){const error=new Error(data.message||'Request failed');error.status=res.status;if(authenticated&&res.status===401)window.dispatchEvent(new Event('admin-session-expired'));throw error;}
+ return data;
 }
-
-async function request(method, path, body = null) {
-  const headers = { "Content-Type": "application/json" };
-  const token = getToken();
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : null,
-  });
-
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || "Request failed");
-  return data;
-}
-
-export const api = {
-  // Auth
-  login:          (body) => request("POST", "/auth/login", body),
-  verify:         ()     => request("GET",  "/auth/verify"),
-
-  // Stats
-  getStats:       ()     => request("GET",  "/stats"),
-
-  // Personal Info
-  getPersonal:    ()     => request("GET",  "/personal"),
-  updatePersonal: (body) => request("PUT",  "/personal", body),
-  seedPersonal:   ()     => request("POST", "/personal/seed"),
-
-  // Skills
-  getSkills:      ()     => request("GET",    "/skills"),
-  createSkill:    (body) => request("POST",   "/skills", body),
-  updateSkill:    (id, body) => request("PUT",    `/skills/${id}`, body),
-  deleteSkill:    (id)   => request("DELETE", `/skills/${id}`),
-  seedSkills:     ()     => request("POST",   "/skills/seed"),
-
-  // Experience
-  getExperience:      ()     => request("GET",    "/experience"),
-  createExperience:   (body) => request("POST",   "/experience", body),
-  updateExperience:   (id, body) => request("PUT",    `/experience/${id}`, body),
-  deleteExperience:   (id)   => request("DELETE", `/experience/${id}`),
-  seedExperience:     ()     => request("POST",   "/experience/seed"),
-
-  // Projects
-  getProjects:    ()     => request("GET",    "/projects"),
-  createProject:  (body) => request("POST",   "/projects", body),
-  updateProject:  (id, body) => request("PUT",    `/projects/${id}`, body),
-  deleteProject:  (id)   => request("DELETE", `/projects/${id}`),
-  seedProjects:   ()     => request("POST",   "/projects/seed"),
-
-  // Messages
-  getMessages:    ()   => request("GET",    "/messages"),
-  markRead:       (id) => request("PATCH",  `/messages/${id}/read`),
-  markReplied:    (id) => request("PATCH",  `/messages/${id}/replied`),
-  deleteMessage:  (id) => request("DELETE", `/messages/${id}`),
-  getMessageStats: ()  => request("GET",    "/messages/stats"),
+export const api={
+ login:body=>request('POST','/auth/login',body),verify:()=>request('GET','/auth/verify',undefined,true),
+ getStats:()=>request('GET','/stats',undefined,true),health:()=>request('GET','/health'),
+ getPortfolio:()=>request('GET','/portfolio/admin',undefined,true),
+ saveSection:(section,value,revision)=>request('PUT',`/portfolio/${section}`,{value,revision},true),
+ getMessages:()=>request('GET','/messages',undefined,true),
+ markRead:id=>request('PATCH',`/messages/${id}/read`,undefined,true),
+ markReplied:id=>request('PATCH',`/messages/${id}/replied`,undefined,true),
+ deleteMessage:id=>request('DELETE',`/messages/${id}`,undefined,true),
+ getMessageStats:()=>request('GET','/messages/stats',undefined,true)
 };

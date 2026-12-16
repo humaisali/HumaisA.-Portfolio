@@ -12,9 +12,11 @@ export function AuthProvider({ children }) {
     if (!token) { setLoading(false); return; }
     api.verify()
       .then((data) => setAdmin({ username: data.username }))
-      .catch(() => localStorage.removeItem("admin_token"))
+      .catch((error) => { if(error.status === 401) localStorage.removeItem("admin_token"); })
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => { window.addEventListener("admin-session-expired", logout); return () => window.removeEventListener("admin-session-expired", logout); }, []);
 
   async function login(username, password) {
     const data = await api.login({ username, password });

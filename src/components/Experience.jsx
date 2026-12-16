@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
-import { experience } from "../data/index";
+import { usePortfolio } from "../context/PortfolioContext";
 
 export default function Experience() {
+  const { experience, site } = usePortfolio();
   return (
     <section id="experience" className="section relative z-10 overflow-hidden">
       {/* Blob */}
@@ -16,8 +17,8 @@ export default function Experience() {
           viewport={{ once: true }}
           className="flex flex-col items-center mb-16 sm:mb-24"
         >
-          <span className="text-[#0A84FF] font-mono text-xs tracking-[0.3em] uppercase mb-3">My journey</span>
-          <h2 className="text-4xl sm:text-5xl font-black text-white"><span className="gradient-text">Experience</span></h2>
+          <span className="text-[#0A84FF] font-mono text-xs tracking-[0.3em] uppercase mb-3">{site.sectionCaptions.experience}</span>
+          <h2 className="text-4xl sm:text-5xl font-black text-white"><span className="gradient-text">{site.headings.experience}</span></h2>
           <div className="w-20 h-1 rounded-full mt-4" style={{ background: "linear-gradient(90deg, #0A84FF, #00D4FF)" }} />
         </motion.div>
 
@@ -46,10 +47,15 @@ export default function Experience() {
                 {/* Right side: Dark glass card */}
                 <div className="flex-1 glass grad-border rounded-xl p-4 sm:p-6 flex flex-col h-full relative z-10">
                   <h3 className="text-white font-bold text-[13px] sm:text-lg mb-1">{item.role}</h3>
-                  <p className="font-semibold text-[11px] sm:text-sm mb-2 sm:mb-3 text-[#0A84FF]">{item.company}</p>
+                  <p className="font-semibold text-[11px] sm:text-sm mb-2 sm:mb-3" style={{ color: item.color || '#0A84FF' }}>
+                    {item.company}{item.type && <span className="text-[#8B949E]"> · {item.type}</span>}
+                  </p>
                   <p className="text-[#8B949E] text-xs sm:text-sm leading-relaxed">
                     {item.description}
                   </p>
+                  {item.techs.length > 0 && <ul aria-label="Technologies" className="mt-3 flex flex-wrap gap-2">
+                    {item.techs.map((tech, index) => <li key={index} className="rounded border border-[#30363D] px-2 py-1 text-xs text-[#8B949E]">{tech}</li>)}
+                  </ul>}
                 </div>
               </motion.div>
             );
