@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultPortfolio,hydratePortfolio,validateSection,publicPortfolio} from '../../shared/portfolio.js';
+import {defaultPortfolio,groupSkills,hydratePortfolio,validateSection,publicPortfolio} from '../../shared/portfolio.js';
 import {portfolioReply} from '../portfolioChat.js';
 import PortfolioContent from '../models/PortfolioContent.js';
 import Message from '../models/Message.js';
@@ -10,7 +10,14 @@ const {app}=await import('../index.js');
 app.locals.databaseReady=()=>true; // Database operations below use in-memory fixtures.
 let document={data:structuredClone(defaultPortfolio),revision:0};
 PortfolioContent.findById=()=>({lean:async()=>structuredClone(document)});
-PortfolioContent.findOneAndUpdate=(filter,update)=>({lean:async()=>{if(filter.revision!==document.revision)return null;const key=Object.keys(update.$set)[0].slice(5);document.data[key]=structuredClone(update.$set['data.'+key]);document.revision++;return structuredClone(document);}});
+PortfolioContent.findOneAndUpdate = (filter, update) => ({
+  lean: async () => {
+    if (filter.revision !== document.revision) return null;
+    for (const [path, value] of Object.entries(update.$set)) document.data[path.slice(5)] = structuredClone(value);
+    document.revision += update.$inc.revision;
+    return structuredClone(document);
+  },
+});
 const messages=[];
 Message.prototype.save=async function(){messages.push(this.toObject());return this;};
 Message.find=()=>({sort:async()=>messages});
@@ -34,8 +41,42 @@ test('older dashboards can log in and verify a session without the /api prefix',
  assert.equal(verify.status, 200);
  assert.equal((await verify.json()).username, process.env.ADMIN_USERNAME);
 });
-test('saving nested case studies reaches public data and hides drafts',async()=>{const projects=structuredClone(defaultPortfolio.projects);projects[0].caseStudy.problem='Saved case study from the admin';projects[1].published=false;const result=await call('PUT','/portfolio/projects',{revision:0,value:projects},true);assert.equal(result.status,200);const publicResult=await call('GET','/portfolio');assert.equal(publicResult.data.data.projects[0].caseStudy.problem,projects[0].caseStudy.problem);assert.equal(publicResult.data.data.projects.length,projects.length-1);assert.equal((await call('GET','/portfolio/admin',undefined,true)).data.data.projects.length,projects.length);assert.deepEqual(publicPortfolio(document.data),publicResult.data.data);});
+test('saving nested case studies reaches public data and hides drafts',async()=>{const projects=structuredClone(defaultPortfolio.projects);projects[0].caseStudy.problem='Saved case study from the admin';projects[1].published=false;const result=await call('PUT','/portfolio/projects',{revision:0,value:projects},true);assert.equal(result.status,200);const publicResult=await call('GET','/portfolio');assert.equal(publicResult.data.data.projects[0].caseStudy.problem,projects[0].caseStudy.problem);assert.equal(publicResult.data.data.projects.length,projects.length-1);assert.equal((await call('GET','/portfolio/admin',undefined,true)).data.data.projects.length,projects.length);assert.deepEqual(publicPortfolio(hydratePortfolio(document.data)),publicResult.data.data);});
 test('stale saves cannot overwrite content',async()=>{const result=await call('PUT','/portfolio/projects',{revision:0,value:[]},true);assert.equal(result.status,409);assert.equal(document.data.projects.length,6);});
+test('legacy skills are grouped in first-seen category order and keep their original skill order', () => {
+  const oldSkills = [
+    { name: 'Node', category: 'Backend', level: 80 },
+    { name: 'React', category: 'Frontend', level: 90 },
+    { name: 'Express', category: 'Backend', level: 70 },
+  ];
+  const data = hydratePortfolio({ skills: oldSkills });
+  assert.deepEqual(data.skills, oldSkills);
+  assert.deepEqual(data.skillCategories, ['Backend', 'Frontend']);
+  assert.deepEqual(groupSkills(data.skills, data.skillCategories)[0].skills.map(skill => skill.name), ['Node', 'Express']);
+});
+test('grouped saves persist category and skill order together, including categories without skills', async () => {
+  const categories = [
+    { name: 'Infrastructure', skills: [] },
+    { name: 'Backend', skills: [{ name: 'Express', level: 75 }, { name: 'Node', level: 85 }] },
+    { name: 'Frontend', skills: [{ name: 'React', level: 90 }] },
+  ];
+  const revision = document.revision;
+  const save = list => call('PUT', '/portfolio/skills', { revision, value: { categories: list } }, true);
+  assert.equal((await save([...categories, { name: 'backend ', skills: [] }])).status, 400);
+  assert.equal(document.revision, revision);
+  assert.equal((await save(categories)).status, 200);
+  assert.equal((await save([...categories].reverse())).status, 409);
+  assert.deepEqual(document.data.skillCategories, ['Infrastructure', 'Backend', 'Frontend']);
+  const published = (await call('GET', '/portfolio')).data.data;
+  const admin = (await call('GET', '/portfolio/admin', undefined, true)).data.data;
+  for (const data of [published, admin]) {
+    const grouped = groupSkills(data.skills, data.skillCategories);
+    assert.deepEqual(grouped.map(group => group.name), document.data.skillCategories);
+    assert.deepEqual(grouped[0].skills, []);
+    assert.deepEqual(grouped[1].skills.map(skill => skill.name), ['Express', 'Node']);
+  }
+  assert.deepEqual((await call('GET', '/skills')).data, document.data.skills);
+});
 test('contact submissions reach the protected inbox',async()=>{assert.equal((await call('POST','/messages',{name:'Test',email:'bad',subject:'Test',message:'Hello'})).status,400);const payload={name:'Test visitor',email:'test@example.com',subject:'Test inquiry',message:'Please tell me about your work.'};assert.equal((await call('POST','/messages',payload)).status,201);assert.equal((await call('GET','/messages',undefined,true)).data[0].message,payload.message);});
 test('credential rotation invalidates existing sessions',async()=>{process.env.ADMIN_PASSWORD='changed-test-password';assert.equal((await call('GET','/auth/verify',undefined,true)).status,401);});
 

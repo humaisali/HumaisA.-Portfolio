@@ -1,21 +1,18 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { usePortfolio } from "../context/PortfolioContext";
-import VengeanceButton from "./VengeanceButton";
-
-
+import { groupSkills } from "../../shared/portfolio";
 
 export default function Skills() {
-  const { skills, site } = usePortfolio();
-  const categories = [...new Set(skills.map(skill => skill.category))];
+  const { skills, skillCategories, site } = usePortfolio();
+  const categories = groupSkills(skills, skillCategories).filter(category => category.skills.length > 0);
   const [selectedTab, setActiveTab] = useState("");
-  const activeTab = categories.includes(selectedTab) ? selectedTab : categories[0];
+  const activeTab = categories.find(category => category.name === selectedTab) ?? categories[0];
 
-  const renderCategoryCard = (cat, ci, isMobile) => {
-    var catSkills = skills.filter(function(s) { return s.category === cat; });
+  const renderCategoryCard = ({ name, skills }, ci, isMobile) => {
     return (
       <motion.div
-        key={cat + (isMobile ? "-mobile" : "-desktop")}
+        key={name}
         initial={isMobile ? { opacity: 0, x: 20 } : { opacity: 0, y: 30 }}
         animate={isMobile ? { opacity: 1, x: 0 } : undefined}
         exit={isMobile ? { opacity: 0, x: -20 } : undefined}
@@ -27,12 +24,12 @@ export default function Skills() {
         <div className="p-5 sm:p-6">
           <div className="flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
             <div className="w-1.5 h-6 sm:w-2 sm:h-8 rounded-full bg-gradient-to-b from-[#0A84FF] to-transparent flex-shrink-0" />
-            <h3 className="font-bold text-[13px] sm:text-sm uppercase tracking-widest font-mono text-[#0A84FF]">{cat}</h3>
+            <h3 className="font-bold text-[13px] sm:text-sm uppercase tracking-widest font-mono text-[#0A84FF]">{name}</h3>
           </div>
           <div className="flex flex-col gap-3 sm:gap-4">
-            {catSkills.map(function(skill, si) {
+            {skills.map(function(skill, si) {
               return (
-                <div key={skill.name}>
+                <div key={si}>
                   <div className="flex justify-between mb-1 sm:mb-1.5">
                     <span className="text-white text-[13px] sm:text-sm font-medium">{skill.name}</span>
                     <span className="text-[11px] sm:text-xs font-mono text-[#0A84FF]">{skill.level}%</span>
@@ -75,20 +72,21 @@ export default function Skills() {
         </motion.div>
 
         {/* Mobile Layout (Interactive Tabs) */}
-        <div className="sm:hidden flex flex-col mb-2">
+        {activeTab && <div className="sm:hidden flex flex-col mb-2">
           <style>{`.no-scrollbar::-webkit-scrollbar { display: none; }`}</style>
           <div className="flex overflow-x-auto gap-2.5 pb-4 mb-2 no-scrollbar" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            {categories.map(cat => (
+            {categories.map(category => (
               <button
-                key={cat}
-                onClick={() => setActiveTab(cat)}
+                key={category.name}
+                onClick={() => setActiveTab(category.name)}
+                aria-pressed={activeTab === category}
                 className={`flex-shrink-0 px-4 py-2 rounded-full whitespace-nowrap text-[13px] font-semibold transition-all duration-300 border ${
-                  activeTab === cat 
+                  activeTab === category
                     ? 'bg-[#0A84FF]/10 text-[#0A84FF] border-[#0A84FF]/50 shadow-[0_0_15px_rgba(10,132,255,0.2)]' 
                     : 'bg-[#161B22]/50 text-[#8B949E] border-[#30363D]/50 hover:text-white hover:bg-[#21262D]'
                 }`}
               >
-                {cat}
+                {category.name}
               </button>
             ))}
           </div>
@@ -97,7 +95,7 @@ export default function Skills() {
               {renderCategoryCard(activeTab, 0, true)}
             </AnimatePresence>
           </div>
-        </div>
+        </div>}
 
         {/* Desktop Layout (Grid) */}
         <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">

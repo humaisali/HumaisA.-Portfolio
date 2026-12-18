@@ -30,7 +30,7 @@ export const sectionDescriptions = {
   personalInfo: 'Hero, About, social links, contact details and résumé.',
   site: 'Navigation, section headings and visibility, calls to action, footer, loading screen, chatbot and page metadata.',
   projects: 'Featured cards, the project collection and individual case studies. Publish a project to make it public.',
-  skills: 'Skill names, categories and proficiency levels.',
+  skills: 'Create categories, then order the categories and the skills within them. Empty categories stay in the dashboard until they have skills.',
   experience: 'Roles, organizations, dates and technologies in the Experience timeline.',
   education: 'Schools, qualifications and dates in the About section.',
   certifications: 'Certificate cards, issuers, previews and verification links.',
@@ -90,6 +90,45 @@ function isAssetUrl(value) {
   }
 }
 
+export function groupSkills(skills, categoryOrder = []) {
+  const groups = new Map();
+  function getGroup(category) {
+    const name = category.trim() || 'Uncategorized';
+    const key = name.toLowerCase();
+    if (!groups.has(key)) groups.set(key, { name, skills: [] });
+    return groups.get(key);
+  }
+  categoryOrder.forEach(getGroup);
+  for (const skill of skills) getGroup(skill.category).skills.push(skill);
+  return [...groups.values()];
+}
+
+export function validateSkillGroups(groups) {
+  if (!Array.isArray(groups) || groups.length > 200) {
+    throw new Error('Enter a list of at most 200 skill categories');
+  }
+
+  const names = new Map();
+  const skills = [];
+  for (const group of groups) {
+    const name = typeof group?.name === 'string' ? group.name.trim() : '';
+    if (!name || name.length > 20000) throw new Error('Each category needs a name of at most 20,000 characters');
+    if (names.has(name.toLowerCase())) throw new Error(`Category already exists: ${name}`);
+    if (!Array.isArray(group.skills)) throw new Error(`Enter a list of skills for ${name}`);
+    names.set(name.toLowerCase(), name);
+    for (const skill of group.skills) {
+      const skillName = typeof skill?.name === 'string' ? skill.name.trim() : '';
+      if (!skillName) throw new Error(`Each skill in ${name} needs a name`);
+      skills.push({ name: skillName, level: skill.level, category: name });
+    }
+  }
+
+  return {
+    skills: validateSection('skills', skills),
+    skillCategories: [...names.values()],
+  };
+}
+
 // Fill fields added in later releases without overwriting existing values or empty lists.
 export function hydratePortfolio(data) {
   function hydrate(value, sample, fallback) {
@@ -104,7 +143,12 @@ export function hydratePortfolio(data) {
     }
     return typeof value === typeof sample ? value : fallback;
   }
-  return hydrate(data, defaultPortfolio, defaultPortfolio);
+  const portfolio = hydrate(data, defaultPortfolio, defaultPortfolio);
+  const categoryOrder = Array.isArray(data?.skillCategories)
+    ? data.skillCategories.filter(category => typeof category === 'string')
+    : [];
+  portfolio.skillCategories = groupSkills(portfolio.skills, categoryOrder).map(group => group.name);
+  return portfolio;
 }
 
 export function publicPortfolio(data) {

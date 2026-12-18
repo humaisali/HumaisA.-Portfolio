@@ -7,7 +7,7 @@ Open [Admin Dashboard](https://engineerhumais.vercel.app/admin) and sign in with
 | Personal & hero | Display name, animated roles, tagline, headline, hero and About bios, headshot, résumé, profile facts, availability, contact information and social links |
 | Site settings | Navigation, homepage headings and captions, section visibility, featured and collection copy, footer, loader, chatbot title and greeting, calls to action and browser metadata |
 | Projects & case studies | Featured cards, collection cards, category and search values, publishing, URLs, source and demo links, preview image and complete case-study content, including the gallery |
-| Skills | Lists, categories and proficiency levels |
+| Skills | Add or rename categories, move skills between them, and reorder both categories and skills. Save to apply the order to the public Skills section. |
 | Experience | Work timeline, dates, company, role, type, description, accent color and technologies |
 | Education | Schools, qualifications and dates in About |
 | Certifications | Cards, issuing organizations, artwork, PDF previews and verification links |

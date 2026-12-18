@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { blank, defaultPortfolio, sectionDescriptions, sectionLabels, validateSection } from '../../../shared/portfolio';
+import { blank, defaultPortfolio, sectionDescriptions, sectionLabels, validateSection, validateSkillGroups } from '../../../shared/portfolio';
 import { api } from '../api';
 import { announceSave } from '../../context/PortfolioContext';
+import SkillsFields, { createSkillsDraft } from './Skills';
 
 const singular = {
   certifications: 'certificate', education: 'qualification', experience: 'role',
-  personalInfo: 'profile', projects: 'project', skills: 'skill', stats: 'statistic',
+  personalInfo: 'profile', projects: 'project', stats: 'statistic',
 };
 const label = key => key.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
 
@@ -66,6 +67,7 @@ function Field({ name, value, template, onChange, path, root = false }) {
 }
 
 export default function ContentEditor({ section }) {
+  const isSkills = section === 'skills';
   const [draft, setDraft] = useState(null);
   const [revision, setRevision] = useState(0);
   const [dirty, setDirty] = useState(false);
@@ -78,7 +80,7 @@ export default function ContentEditor({ section }) {
     setError('');
     try {
       const result = await api.getPortfolio();
-      setDraft(result.data[section]);
+      setDraft(isSkills ? createSkillsDraft(result.data) : result.data[section]);
       setRevision(result.revision);
       setDirty(false);
       setMessage('');
@@ -113,11 +115,20 @@ export default function ContentEditor({ section }) {
     setError('');
     setMessage('');
     try {
-      const value = validateSection(section, draft);
+      let value;
+      if (isSkills) {
+        const categories = draft.map(({ name, skills }) => ({
+          name, skills: skills.map(({ name, level }) => ({ name, level })),
+        }));
+        validateSkillGroups(categories);
+        value = { categories };
+      } else {
+        value = validateSection(section, draft);
+      }
       setBusy(true);
       const result = await api.saveSection(section, value, revision);
       setRevision(result.revision);
-      setDraft(result.data[section]);
+      setDraft(isSkills ? createSkillsDraft(result.data) : result.data[section]);
       setDirty(false);
       setMessage('Saved to MongoDB.');
       announceSave();
@@ -126,6 +137,12 @@ export default function ContentEditor({ section }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  function updateDraft(next) {
+    setDraft(next);
+    setDirty(true);
+    setMessage('');
   }
 
   return (
@@ -145,11 +162,8 @@ export default function ContentEditor({ section }) {
             <span>{dirty ? 'Unsaved changes' : 'Up to date'}</span>
           </div>
           <fieldset disabled={busy}>
-            <Field name={section} root path={section} value={draft} template={defaultPortfolio[section]} onChange={next => {
-              setDraft(next);
-              setDirty(true);
-              setMessage('');
-            }} />
+            {isSkills ? <SkillsFields categories={draft} onChange={updateDraft} /> :
+              <Field name={section} root path={section} value={draft} template={defaultPortfolio[section]} onChange={updateDraft} />}
           </fieldset>
         </form>}
     </div>
