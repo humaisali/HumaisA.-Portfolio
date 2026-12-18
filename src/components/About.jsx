@@ -4,6 +4,23 @@ import VengeanceButton from "./VengeanceButton";
 
 export default function About() {
   const { personalInfo, education, site } = usePortfolio();
+  const profileDetails = [
+    ["Name", personalInfo.name],
+    ["Address", personalInfo.location],
+    ["Age", personalInfo.age],
+    ["Phone", personalInfo.phone],
+    ["Nationality", personalInfo.nationality],
+    ["Email", personalInfo.email],
+    ["Freelance", personalInfo.availability],
+    ["Languages", personalInfo.languages],
+    ...[
+      ["University", personalInfo.university],
+      ["Degree", personalInfo.degree],
+      ["Semester", personalInfo.semester],
+      ["Company", personalInfo.company],
+    ].filter(([, value]) => value),
+  ];
+
   return (
     <section id="about" className="relative z-10 overflow-hidden section">
       <div className="px-4 mx-auto max-w-7xl sm:px-4 lg:px-4">
@@ -20,46 +37,44 @@ export default function About() {
           <div className="w-20 h-1 mt-4 rounded-full" style={{ background: "linear-gradient(90deg, #0A84FF, #00D4FF)" }} />
         </motion.div>
 
-        <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
-          {/* Left Side: About & Personal Info */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+          viewport={{ once: true }}
+          className="text-white"
+        >
+          <h2 className="mb-3 text-3xl font-bold sm:text-4xl">I'm {personalInfo.name}</h2>
+          <p className="mb-6 text-sm font-medium sm:text-base">
+            <span className="text-[#0A84FF]">{personalInfo.headline}</span> based in <span className="text-[#0A84FF]">{personalInfo.location}</span>
+          </p>
+          <div className="space-y-4 break-words text-sm leading-relaxed text-[#8B949E] sm:text-base">
+            <p>{personalInfo.bio}</p>
+            {personalInfo.aboutText.filter(Boolean).map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        </motion.div>
+
+        <div className="mt-8 grid items-start gap-x-12 gap-y-10 border-t border-[#30363D] pt-8 sm:mt-10 sm:pt-10 lg:grid-cols-[fit-content(66.667%)_minmax(0,1fr)]">
+          {/* Personal Info */}
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.7 }}
             viewport={{ once: true }}
-            className="flex flex-col text-white"
+            className="flex flex-col min-w-0 text-white"
           >
-            <h2 className="mb-3 text-3xl font-bold sm:text-4xl">I'm {personalInfo.name}</h2>
-            <p className="mb-6 text-sm font-medium sm:text-base">
-              <span className="text-[#0A84FF]">{personalInfo.headline}</span> based in <span className="text-[#0A84FF]">{personalInfo.location}</span>
-            </p>
-            <p className="text-[#8B949E] leading-relaxed mb-8 text-sm sm:text-base">
-              {personalInfo.bio}
-            </p>
-
-            {personalInfo.aboutText.filter(Boolean).map((paragraph, index) => (
-              <p key={index} className="text-[#8B949E] leading-relaxed mb-5 text-sm sm:text-base">{paragraph}</p>
-            ))}
-            <hr className="border-[#30363D] mb-8" />
-
             <h3 className="mb-6 text-lg font-bold tracking-wide uppercase">{site.aboutLabels.profile}</h3>
 
-            <div className="grid grid-cols-2 gap-y-6 gap-x-2 mb-10 sm:gap-y-2 sm:gap-x-2">
-              <div className="flex flex-col sm:flex-row text-[13px] sm:text-base"><span className="text-[#8B949E] sm:w-24 flex-shrink-0 mb-0.5 sm:mb-0">Name:</span> <span className="font-medium text-white">{personalInfo.name}</span></div>
-              <div className="flex flex-col sm:flex-row text-[13px] sm:text-base"><span className="text-[#8B949E] sm:w-24 flex-shrink-0 mb-0.5 sm:mb-0">Address:</span> <span className="font-medium text-white">{personalInfo.location}</span></div>
-              <div className="flex flex-col sm:flex-row text-[13px] sm:text-base"><span className="text-[#8B949E] sm:w-24 flex-shrink-0 mb-0.5 sm:mb-0">Age:</span> <span className="font-medium text-white">{personalInfo.age}</span></div>
-              <div className="flex flex-col sm:flex-row text-[13px] sm:text-base"><span className="text-[#8B949E] sm:w-24 flex-shrink-0 mb-0.5 sm:mb-0">Phone:</span> <span className="font-medium text-white">{personalInfo.phone}</span></div>
-              <div className="flex flex-col sm:flex-row text-[13px] sm:text-base"><span className="text-[#8B949E] sm:w-24 flex-shrink-0 mb-0.5 sm:mb-0">Nationality:</span> <span className="font-medium text-white">{personalInfo.nationality}</span></div>
-              <div className="flex flex-col sm:flex-row text-[13px] sm:text-base"><span className="text-[#8B949E] sm:w-24 flex-shrink-0 mb-0.5 sm:mb-0">Email:</span> <span className="font-medium text-white break-all">{personalInfo.email}</span></div>
-              <div className="flex flex-col sm:flex-row text-[13px] sm:text-base"><span className="text-[#8B949E] sm:w-24 flex-shrink-0 mb-0.5 sm:mb-0">Freelance:</span> <span className="font-medium text-white">{personalInfo.availability}</span></div>
-              <div className="flex flex-col sm:flex-row text-[13px] sm:text-base"><span className="text-[#8B949E] sm:w-24 flex-shrink-0 mb-0.5 sm:mb-0">Languages:</span> <span className="font-medium text-white">{personalInfo.languages}</span></div>
-              {[['University', personalInfo.university], ['Degree', personalInfo.degree], ['Semester', personalInfo.semester], ['Company', personalInfo.company]].filter(([, value]) => value).map(([label, value]) => (
-                <div key={label} className="flex flex-col sm:flex-row text-[13px] sm:text-base">
-                  <span className="text-[#8B949E] sm:w-24 flex-shrink-0">{label}:</span>
-                  <span className="font-medium text-white">{value}</span>
+            <dl className="mb-10 grid gap-x-12 gap-y-5 text-sm font-normal md:grid-cols-[repeat(2,minmax(0,max-content))] xl:text-base">
+              {profileDetails.map(([label, value]) => (
+                <div key={label} className="flex flex-col gap-x-2 sm:flex-row">
+                  <dt className="shrink-0 text-[#8B949E] sm:w-[5.25rem]">{label}:</dt>
+                  <dd className="min-w-0 break-words">{value}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
 
             <div className="flex justify-center lg:justify-start">
               <VengeanceButton href={personalInfo.resume} download variant="outline">
@@ -68,16 +83,16 @@ export default function About() {
             </div>
           </motion.div>
 
-          {/* Right Side: Education */}
+          {/* Education */}
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.7 }}
             viewport={{ once: true }}
-            className="flex flex-col"
+            className="flex flex-col min-w-0"
           >
-            <h3 className="mb-6 text-lg font-bold tracking-wide uppercase text-white lg:pl-10 mt-10 lg:mt-0">{site.aboutLabels.education}</h3>
-            <div className="flex flex-col gap-10 lg:pl-10">
+            <h3 className="mb-6 text-lg font-bold tracking-wide text-white uppercase">{site.aboutLabels.education}</h3>
+            <div className="ml-2.5 flex flex-col gap-10">
               {education.map((edu, index) => (
                 <div key={index} className="relative pl-6 sm:pl-10 border-l-2 border-[#30363D] hover:border-[#0A84FF] transition-colors duration-300">
                   {/* Timeline dot */}
