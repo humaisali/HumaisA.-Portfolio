@@ -75,7 +75,7 @@ export default function Hero() {
 
         {/* 3. Bottom-left column: bio + CTA buttons */}
         <div className="absolute z-30 left-[5%] bottom-[20%] xl:bottom-[22%] w-[33%] xl:w-[35%] text-left">
-          <div className="text-[#8B949E] text-base lg:text-xl xl:text-2xl mb-8 leading-relaxed font-light">
+          <div className="text-[#8B949E] text-base xl:text-lg mb-8 leading-relaxed font-light">
             {personalInfo.tagline && <p className="mb-2 font-semibold">{personalInfo.tagline}</p>}
             <StaggerText delay={1.0} divideBy="word">{personalInfo.heroBio}</StaggerText>
           </div>
