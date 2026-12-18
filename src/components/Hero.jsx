@@ -9,7 +9,35 @@ import SocialFlipButton from "./SocialFlipButton";
 import StaggerText from "./StaggerText";
 import CursorCard from "./CursorCard";
 
+const bioPreviews = [
+  {
+    pattern: /\b(?:Software\s+Engineering\s+student\s+at\s+)?UET\s+Mardan\b[.,!?;:…]*/gi,
+    image: "/UET_Mardan.jpg",
+    description: "University of Engineering and Technology, Mardan",
+    href: "https://www.uetmardan.edu.pk/uetm/Department/softwaredept",
+  },
+  {
+    pattern: /\bSkyTech\s+Developers\b[.,!?;:…]*/gi,
+    image: "/skytech.png",
+    description: "SkyTech Developers",
+    href: "https://skytech-developers.vercel.app/",
+  },
+];
 
+function HeroBio({ text }) {
+  const matches = bioPreviews.flatMap(({ pattern, ...preview }) =>
+    Array.from(text.matchAll(pattern), match => ({ match, preview }))
+  ).sort((first, second) => first.match.index - second.match.index);
+
+  let end = 0;
+  const content = matches.flatMap(({ match, preview }) => {
+    const before = text.slice(end, match.index);
+    end = match.index + match[0].length;
+    return [before, <CursorCard key={match.index} {...preview}>{match[0]}</CursorCard>];
+  });
+
+  return <StaggerText delay={1.0}>{content}{text.slice(end)}</StaggerText>;
+}
 
 export default function Hero() {
   const { personalInfo, site } = usePortfolio();
@@ -77,7 +105,7 @@ export default function Hero() {
         <div className="absolute z-30 left-[5%] bottom-[20%] xl:bottom-[22%] w-[33%] xl:w-[35%] text-left">
           <div className="text-[#8B949E] text-base xl:text-lg mb-8 leading-relaxed font-light">
             {personalInfo.tagline && <p className="mb-2 font-semibold">{personalInfo.tagline}</p>}
-            <StaggerText delay={1.0} divideBy="word">{personalInfo.heroBio}</StaggerText>
+            <HeroBio text={personalInfo.heroBio} />
           </div>
 
           <motion.div
@@ -174,7 +202,7 @@ export default function Hero() {
         {/* Bio */}
         <div className="text-[#8B949E] text-sm sm:text-base max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed font-light">
           {personalInfo.tagline && <p className="mb-2 font-semibold">{personalInfo.tagline}</p>}
-          <StaggerText delay={1.0} divideBy="word">{personalInfo.heroBio}</StaggerText>
+          <HeroBio text={personalInfo.heroBio} />
         </div>
 
         {/* CTA Buttons */}

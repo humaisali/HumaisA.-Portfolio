@@ -32,10 +32,11 @@ const StaggerText = ({
   React.Children.toArray(children).forEach(child => {
     if (typeof child === "string" || typeof child === "number") {
       const text = String(child);
-      const splitParts = divideBy === "letter" ? text.split("") : text.split(" ");
-      
+      const splitParts = divideBy === "letter" ? text.split("") : text.match(/\S+|\s+/g) || [];
+
       splitParts.forEach((part) => {
-        parts.push({ type: "text", content: part });
+        const type = divideBy === "word" && !part.trim() ? "space" : "text";
+        parts.push({ type, content: part });
       });
     } else {
       parts.push({ type: "node", content: child });
@@ -51,6 +52,7 @@ const StaggerText = ({
       style={{ display: "inline-block" }}
     >
       {parts.map((part, i) => {
+        if (part.type === "space") return part.content;
         if (part.type === "node" && part.content && part.content.type === 'br') {
           return <br key={i} />;
         }
@@ -64,11 +66,7 @@ const StaggerText = ({
               variants={item}
               className="inline-block will-change-transform"
             >
-              {part.type === "text"
-                ? (divideBy === "letter"
-                    ? (part.content === " " ? "\u00A0" : part.content)
-                    : part.content + "\u00A0")
-                : part.content}
+              {divideBy === "letter" && part.content === " " ? "\u00A0" : part.content}
             </motion.span>
           </span>
         );
