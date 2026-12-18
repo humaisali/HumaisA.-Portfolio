@@ -6,7 +6,6 @@ import { ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../context/PortfolioContext";
 import VengeanceButton from "./VengeanceButton";
 import SocialFlipButton from "./SocialFlipButton";
-import MorphText from "./MorphText";
 import StaggerText from "./StaggerText";
 import CursorCard from "./CursorCard";
 
@@ -14,7 +13,6 @@ import CursorCard from "./CursorCard";
 
 export default function Hero() {
   const { personalInfo, site } = usePortfolio();
-  const roles = personalInfo.roles.length ? personalInfo.roles : [personalInfo.headline];
   var letters = personalInfo.name.toUpperCase().split("");
 
   return (
@@ -75,22 +73,7 @@ export default function Hero() {
           style={{ left: "38.5%", transform: "translateX(-50%)" }}
         />
 
-        {/* 3. Role text — right of center, vertically higher */}
-        <div className="absolute z-30 right-[20%] top-[38%] xl:top-[36%]">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-          >
-            <MorphText
-              words={roles}
-              textClassName="text-2xl xl:text-3xl font-bold text-[#0A84FF] text-right"
-              fontFamily="inherit"
-            />
-          </motion.div>
-        </div>
-
-        {/* 4. Bottom-left column: bio + CTA buttons */}
+        {/* 3. Bottom-left column: bio + CTA buttons */}
         <div className="absolute z-30 left-[5%] bottom-[20%] xl:bottom-[22%] w-[33%] xl:w-[35%] text-left">
           <div className="text-[#8B949E] text-base lg:text-xl xl:text-2xl mb-8 leading-relaxed font-light">
             {personalInfo.tagline && <p className="mb-2 font-semibold">{personalInfo.tagline}</p>}
@@ -119,7 +102,7 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* 5. Bottom-right column: availability badge + CONTACT tiles */}
+        {/* 4. Bottom-right column: availability badge + CONTACT tiles */}
         <div className="absolute z-30 right-[5%] bottom-[18%] xl:bottom-[20%] flex flex-col items-end gap-6">
           <motion.a
             href={site.visibility.contact ? "#contact" : "mailto:" + personalInfo.email}
@@ -187,20 +170,6 @@ export default function Hero() {
             );
           })}
         </div>
-
-        {/* Morphing role */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          className="mb-3 h-9 sm:h-10"
-        >
-          <MorphText
-            words={roles}
-            textClassName="text-lg sm:text-2xl md:text-3xl font-mono text-[#0A84FF]"
-            fontFamily="inherit"
-          />
-        </motion.div>
 
         {/* Bio */}
         <div className="text-[#8B949E] text-sm sm:text-base max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed font-light">
