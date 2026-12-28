@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultPortfolio,groupSkills,hydratePortfolio,validateSection,publicPortfolio} from '../shared/portfolio.js';
+import {defaultPortfolio,groupSkills,hydratePortfolio,validateSection,publicPortfolio,previousDefaultProjects} from '../shared/portfolio.js';
+import {initializePortfolio} from '../initializePortfolio.js';
 import {portfolioReply} from '../portfolioChat.js';
 import PortfolioContent from '../models/PortfolioContent.js';
 import Message from '../models/Message.js';
@@ -27,7 +28,7 @@ let token='';
 async function call(method,path,body,auth=false){const response=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)});return {status:response.status,data:await response.json()};}
 test.after(()=>server.close());
 test('defaults validate and empty sections stay empty',()=>{for(const [key,value] of Object.entries(defaultPortfolio))assert.deepEqual(validateSection(key,value),value);assert.deepEqual(validateSection('projects',[]),[]);});
-test('reject duplicate slugs, unsafe URLs, bad nested types, and unknown sections',()=>{const projects=structuredClone(defaultPortfolio.projects);projects[1].slug=projects[0].slug;assert.throws(()=>validateSection('projects',projects));projects[1].slug='valid-slug';projects[0].caseStudy.gallery[0].src='javascript:alert(1)';assert.throws(()=>validateSection('projects',projects));assert.throws(()=>validateSection('site',{...defaultPortfolio.site,visibility:[]}));assert.throws(()=>validateSection('__proto__',{}));});
+test('reject duplicate slugs, unsafe URLs, bad nested types, and unknown sections',()=>{const projects=structuredClone(defaultPortfolio.projects);projects[1].slug=projects[0].slug;assert.throws(()=>validateSection('projects',projects));projects[1].slug='valid-slug';const existing=projects.find(project=>project.slug==='ai-career-coach');existing.caseStudy.gallery[0].src='javascript:alert(1)';assert.throws(()=>validateSection('projects',projects), /gallery.*src/);assert.throws(()=>validateSection('site',{...defaultPortfolio.site,visibility:[]}));assert.throws(()=>validateSection('__proto__',{}));});
 test('authentication protects content and inbox',async()=>{assert.equal((await call('GET','/portfolio/admin')).status,401);assert.equal((await call('GET','/messages')).status,401);assert.equal((await call('POST','/auth/login',{})).status,401);const login=await call('POST','/auth/login',{username:process.env.ADMIN_USERNAME,password:process.env.ADMIN_PASSWORD});assert.equal(login.status,200);token=login.data.token;assert.equal((await call('GET','/auth/verify',undefined,true)).status,200);});
 test('older dashboards can log in and verify a session without the /api prefix', async () => {
  const response = await fetch(new URL('/auth/login', base), {
@@ -42,7 +43,40 @@ test('older dashboards can log in and verify a session without the /api prefix',
  assert.equal((await verify.json()).username, process.env.ADMIN_USERNAME);
 });
 test('saving nested case studies reaches public data and hides drafts',async()=>{const projects=structuredClone(defaultPortfolio.projects);projects[0].caseStudy.problem='Saved case study from the admin';projects[1].published=false;const result=await call('PUT','/portfolio/projects',{revision:0,value:projects},true);assert.equal(result.status,200);const publicResult=await call('GET','/portfolio');assert.equal(publicResult.data.data.projects[0].caseStudy.problem,projects[0].caseStudy.problem);assert.equal(publicResult.data.data.projects.length,projects.length-1);assert.equal((await call('GET','/portfolio/admin',undefined,true)).data.data.projects.length,projects.length);assert.deepEqual(publicPortfolio(hydratePortfolio(document.data)),publicResult.data.data);});
-test('stale saves cannot overwrite content',async()=>{const result=await call('PUT','/portfolio/projects',{revision:0,value:[]},true);assert.equal(result.status,409);assert.equal(document.data.projects.length,6);});
+test('stale saves cannot overwrite content',async()=>{const result=await call('PUT','/portfolio/projects',{revision:0,value:[]},true);assert.equal(result.status,409);assert.equal(document.data.projects.length,defaultPortfolio.projects.length);});
+
+test('the project refresh imports once and preserves concurrent edits, drafts, and deleted projects', async t => {
+  const [oldFeatured, deleted] = structuredClone(previousDefaultProjects);
+  const gitMentor = defaultPortfolio.projects.find(project => project.slug === 'gitmentor');
+  const draft = { ...gitMentor, slug: 'gitmentor-draft', published: false, featured: false };
+  const saved = { data: { projects: [oldFeatured, draft] }, revision: 4 };
+  t.mock.method(PortfolioContent, 'findById', () => ({ lean: async () => structuredClone(saved) }));
+  const update = t.mock.method(PortfolioContent, 'updateOne', async (filter, changes) => {
+    assert.equal(filter.revision, saved.revision);
+    if (saved.revision === 4) {
+      saved.data.projects[0].description = 'Concurrent portfolio edit';
+      saved.revision++;
+      return { matchedCount: 0 };
+    }
+    saved.data.projects = changes.$set['data.projects'];
+    saved.recentProjectsImported = changes.$set.recentProjectsImported;
+    saved.revision += changes.$inc.revision;
+    return { matchedCount: 1 };
+  });
+
+  await initializePortfolio();
+  assert.equal(update.mock.callCount(), 2);
+  assert.equal(saved.revision, 6);
+  assert.equal(saved.data.projects[0].featured, true);
+  assert.equal(saved.data.projects.find(project => project.slug === oldFeatured.slug).description, 'Concurrent portfolio edit');
+  assert.equal(saved.data.projects.find(project => project.slug === oldFeatured.slug).featured, false);
+  assert.deepEqual(saved.data.projects.at(-1), draft);
+  assert.ok(!saved.data.projects.some(project => project.slug === deleted.slug || project.slug === gitMentor.slug));
+
+  saved.data.projects.shift();
+  await initializePortfolio();
+  assert.equal(update.mock.callCount(), 2);
+});
 test('legacy skills are grouped in first-seen category order and keep their original skill order', () => {
   const oldSkills = [
     { name: 'Node', category: 'Backend', level: 80 },

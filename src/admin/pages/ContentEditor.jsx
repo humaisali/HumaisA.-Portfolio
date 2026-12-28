@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { blank, defaultPortfolio, sectionDescriptions, sectionLabels, validateSection, validateSkillGroups } from '../../../server/shared/portfolio.js';
+import { blank, contentTemplate, sectionDescriptions, sectionLabels, validateSection, validateSkillGroups } from '../../../server/shared/portfolio.js';
 import { api } from '../api';
 import { announceSave } from '../../context/PortfolioContext';
 import SkillsFields, { createSkillsDraft } from './Skills';
@@ -163,7 +163,7 @@ export default function ContentEditor({ section }) {
           </div>
           <fieldset disabled={busy}>
             {isSkills ? <SkillsFields categories={draft} onChange={updateDraft} /> :
-              <Field name={section} root path={section} value={draft} template={defaultPortfolio[section]} onChange={updateDraft} />}
+              <Field name={section} root path={section} value={draft} template={contentTemplate[section]} onChange={updateDraft} />}
           </fieldset>
         </form>}
     </div>

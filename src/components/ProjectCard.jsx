@@ -8,7 +8,7 @@ export default function ProjectCard({ project }) {
     <article className="project-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#30363D] bg-[#0d1117] transition-colors hover:border-[#0A84FF]/60">
       <Link to={detailUrl} className="project-focus relative block overflow-hidden border-b border-[#30363D] bg-[#050709]" aria-label={`View ${project.title} details`}>
         <div className="h-1" style={{ background: `linear-gradient(90deg, ${colors[0]}, ${colors[1] || colors[0]})` }} />
-        <img src={project.image} alt={`${project.title} preview`} loading="lazy" width="1600" height="900" className="aspect-video w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
+        <img src={project.image} alt="" loading="lazy" width="1600" height="900" className="aspect-video w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
         {project.featured && <span className="absolute left-4 top-4 rounded-full border border-[#0A84FF]/40 bg-[#050709]/95 px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-[#70bdff]">Featured</span>}
       </Link>
       <div className="flex flex-1 flex-col p-5 sm:p-6">

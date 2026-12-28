@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import PortfolioContent from './models/PortfolioContent.js';
-import { defaultPortfolio, hydratePortfolio } from './shared/portfolio.js';
+import { addRecentProjects, defaultPortfolio, hydratePortfolio, previousDefaultProjects } from './shared/portfolio.js';
 
 const normalize = value => value.trim().toLowerCase();
 const projectSlug = title => normalize(title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -15,9 +15,8 @@ function mergeRows(defaults, rows, key) {
 }
 
 function migrateProjects(rows) {
-  const defaults = defaultPortfolio.projects;
-  const availableSlugs = new Set(defaults.map(project => project.slug));
-  return mergeRows(defaults, rows, 'title').map((project, index) => {
+  const availableSlugs = new Set(defaultPortfolio.projects.map(project => project.slug));
+  const projects = mergeRows(previousDefaultProjects, rows, 'title').map((project, index) => {
     if (project.slug) return project;
     const base = projectSlug(project.title) || `project-${index + 1}`;
     let slug = base;
@@ -31,10 +30,24 @@ function migrateProjects(rows) {
       caseStudy: { isPlaceholder: true },
     };
   });
+  return addRecentProjects(projects);
 }
 
 export async function initializePortfolio() {
-  if (await PortfolioContent.exists({ _id: 'main' })) return;
+  while (true) {
+    const doc = await PortfolioContent.findById('main').lean();
+    if (!doc) break;
+    if (doc.recentProjectsImported) return;
+
+    // Use the admin revision so a save made during deployment is carried into the import.
+    const savedProjects = Array.isArray(doc.data?.projects) ? doc.data.projects : previousDefaultProjects;
+    const { matchedCount } = await PortfolioContent.updateOne(
+      { _id: 'main', revision: doc.revision, recentProjectsImported: { $ne: true } },
+      { $set: { 'data.projects': addRecentProjects(savedProjects), recentProjectsImported: true }, $inc: { revision: 1 } },
+      { writeConcern: { w: 'majority' } },
+    );
+    if (matchedCount) return;
+  }
 
   const data = structuredClone(defaultPortfolio);
   const db = mongoose.connection.db;
@@ -61,7 +74,7 @@ export async function initializePortfolio() {
 
   await PortfolioContent.updateOne(
     { _id: 'main' },
-    { $setOnInsert: { data: hydratePortfolio(data), revision: 0 } },
+    { $setOnInsert: { data: hydratePortfolio(data), revision: 0, recentProjectsImported: true } },
     { upsert: true, writeConcern: { w: 'majority' } },
   );
 }

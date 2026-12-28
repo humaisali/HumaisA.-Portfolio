@@ -1,8 +1,41 @@
 import { personalInfo, projects, skills, experience, certifications, stats } from './defaultContent.js';
 import { projectCaseStudies, sampleDevelopmentProcess, sampleGallery } from './projectCaseStudies.js';
+import { recentProjects } from './recentProjects.js';
+
+export const previousDefaultProjects = projects.map(project => ({
+  ...project,
+  imageAlt: '',
+  published: true,
+  caseStudy: {
+    ...projectCaseStudies[project.slug],
+    process: sampleDevelopmentProcess,
+    gallery: sampleGallery.map(item => ({ src: '', alt: '', ...item })),
+  },
+}));
+const projectTemplate = previousDefaultProjects[0];
+const newDefaultProjects = recentProjects.map(project => ({
+  ...project,
+  published: true,
+  caseStudy: blank(projectTemplate.caseStudy),
+}));
+const previouslyFeatured = new Set(previousDefaultProjects.filter(project => project.featured).map(project => project.slug));
+
+export function addRecentProjects(savedProjects) {
+  const savedSlugs = new Set(savedProjects.map(project => project.slug));
+  const normalizeLink = value => typeof value === 'string' ? value.trim().replace(/\/+$/, '').toLowerCase() : '';
+  const savedLinks = new Set(savedProjects.map(project => normalizeLink(project.github)));
+  const missing = newDefaultProjects.filter(project =>
+    !savedSlugs.has(project.slug) && !savedLinks.has(normalizeLink(project.github)),
+  );
+  return [
+    ...missing,
+    ...savedProjects.map(project => previouslyFeatured.has(project.slug) ? { ...project, featured: false } : project),
+  ];
+}
+
 export const defaultPortfolio = {
   personalInfo: { ...personalInfo, aboutText: [''], heroBio: 'Software Engineering student at UET Mardan with a passion for merging AI with modern web applications. I build fast, intelligent, and beautiful digital products at SkyTech Developers.', headline: 'AI Engineer & Developer', photo: '/Humais Ali.png', resume: '/Humais-Resume.pdf', age: '22 Years', phone: '+923469901771', nationality: 'Pakistani', languages: 'English, Urdu, Pashto', availability: 'Available for Remote Roles', timezone: 'UTC+5', instagram: 'https://www.instagram.com/localhost.5173/', discord: 'https://discord.com/users/humais_ali' },
-  projects: projects.map(project => ({ ...project, published: true, caseStudy: { ...projectCaseStudies[project.slug], process: sampleDevelopmentProcess, gallery: sampleGallery.map(item => ({src:'',alt:'',...item})) } })),
+  projects: addRecentProjects(previousDefaultProjects),
   skills, experience, certifications, stats,
   education: [ {year:'2023 - Present',degree:'BSc | Computer Software Engineering',school:'University of Engineering and Technology, Mardan'}, {year:'2021 - 2023',degree:'FSc | Pre Engineering',school:'Islamia College Peshawar'}, {year:'2019 - 2021',degree:'Matriculation in Science',school:'IQRA Hoti School & College, Mardan'} ],
   site: {
@@ -10,7 +43,7 @@ export const defaultPortfolio = {
     footerBio:'Full Stack Developer & AI Engineer dedicated to building intelligent, high-performance web experiences.',
     contactIntro:"I'm open to internships, freelance projects, collaborations, and interesting conversations about AI and web development.",
     loaderCaption:'Building AI-powered web experiences',
-    collectionTitle:'Ideas turned into working products.', collectionDescription:'Explore my AI applications, developer tools, and client work. Open a project to see what it does and how it was built.',
+    collectionTitle:'Ideas turned into working products.', collectionDescription:'Explore my deep learning experiments, computer vision games, AI applications, and web development projects.',
     visibility:{stats:false,about:true,skills:true,experience:true,certifications:true,projects:true,contact:true,particles:true,chatbot:true},
     chatbotTitle:"Humais's AI", chatbotGreeting:"Hey! I'm Humais's portfolio assistant. Ask me about skills, projects, experience, or how to get in touch!",
     headings:{about:'About Me',skills:'Tech Stack',experience:'Experience',certifications:'Certifications',projects:'Featured Projects',contact:'Get In Touch'},
@@ -18,12 +51,14 @@ export const defaultPortfolio = {
     navigation: { home: 'Home', about: 'About', skills: 'Skills', experience: 'Experience', projects: 'Projects', contact: 'Contact', hire: 'Hire Me' },
     callsToAction: { projects: 'View Projects', allProjects: 'View all projects', resume: 'Download CV', contact: 'Get in touch', sendMessage: 'Send Message' },
     aboutLabels: { profile: 'Personal Info', education: 'Education' },
-    featuredIntro: 'A selection of my work in AI and web development. Explore the ideas, features, and technologies behind each project.',
+    featuredIntro: 'Explore my recent work in deep learning, interactive computer vision, and AI-powered applications.',
     contactTitle: "Let's create something amazing",
     footerHeadings: { quickLinks: 'Quick Links', resources: 'Resources' },
     socialPreviewImage: '/og-image.png',
   }
 };
+export const contentTemplate = { ...defaultPortfolio, projects: [projectTemplate] };
+
 export const sectionLabels = { personalInfo:'Personal & hero',site:'Site settings',projects:'Projects & case studies',skills:'Skills',experience:'Experience',education:'Education',certifications:'Certifications',stats:'Statistics' };
 export const sectionPaths = { personalInfo:'personal', site:'site', projects:'projects', skills:'skills', experience:'experience', education:'education', certifications:'certifications', stats:'stats' };
 export const sectionDescriptions = {
@@ -43,8 +78,8 @@ export function blank(template) {
   return typeof template==='boolean'?false:typeof template==='number'?0:'';
 }
 export function validateSection(section, value) {
-  const template = defaultPortfolio[section];
   if(!Object.hasOwn(defaultPortfolio,section)) throw new Error('Unknown content section');
+  const template = contentTemplate[section];
   function check(input, sample, path) {
     if(Array.isArray(sample)) {
       if(!Array.isArray(input)||input.length>200) throw new Error(`${path}: expected a list of at most 200 items`);
@@ -54,10 +89,11 @@ export function validateSection(section, value) {
       if(!input || typeof input!=='object' || Array.isArray(input)) throw new Error(`${path}: expected fields`);
       return Object.fromEntries(Object.entries(sample).map(([key,child])=>[key,check(input[key],child,`${path}.${key}`)]));
     }
+    const key = path.split('.').at(-1);
+    if (key === 'imageAlt' && input === undefined) return sample;
     if(typeof input!==typeof sample || (typeof input==='number'&&!Number.isFinite(input))) throw new Error(`${path}: invalid value`);
     if(typeof input==='string') {
       if(input.length>20000) throw new Error(`${path}: text is too long`);
-      const key=path.split('.').at(-1);
       if(typeof sample==='string' && /^(github|linkedin|leetcode|whatsapp|instagram|discord|live|image|photo|src|logoUrl|pdfUrl|ctaLink|socialPreviewImage|url|href)$/.test(key) && input && !isAssetUrl(input)) throw new Error(`${path}: use an HTTP(S) URL or a path starting with /`);
     }
     return input;
@@ -143,7 +179,7 @@ export function hydratePortfolio(data) {
     }
     return typeof value === typeof sample ? value : fallback;
   }
-  const portfolio = hydrate(data, defaultPortfolio, defaultPortfolio);
+  const portfolio = hydrate(data, contentTemplate, defaultPortfolio);
   const categoryOrder = Array.isArray(data?.skillCategories)
     ? data.skillCategories.filter(category => typeof category === 'string')
     : [];

@@ -13,7 +13,7 @@ export default function ProjectDetails() {
   if (!ready && !project) return <main role="status" className="min-h-screen px-6 pt-40 text-center">Loading project…</main>;
   if (!project) return <ProjectNotFound />;
   const nextProject = projects[(index + 1) % projects.length];
-  const study = project.caseStudy;
+  const study = project.caseStudy?.problem?.trim() ? project.caseStudy : null;
   return (
     <main id="main-content" className="project-page mx-auto max-w-7xl px-4 pb-16 pt-32 sm:px-6 lg:px-12">
       <nav aria-label="Breadcrumb" className="mb-10 flex flex-wrap items-center gap-3 text-sm text-[#a0aab7]">
@@ -35,7 +35,7 @@ export default function ProjectDetails() {
       {study && <CaseStudySummary study={study} />}
       <figure className="mb-12 overflow-hidden rounded-2xl border border-[#30363D] bg-[#0d1117] sm:mb-16">
         <div aria-hidden="true" className="flex gap-2 border-b border-[#30363D] px-5 py-4"><span className="h-2 w-2 rounded-full bg-[#0A84FF]" /><span className="h-2 w-2 rounded-full bg-[#00D4FF]/50" /><span className="h-2 w-2 rounded-full bg-[#30363D]" /></div>
-        <img src={project.image} alt={`${project.title} application screenshot`} width="1600" height="900" className="max-h-[620px] w-full object-contain" />
+        <img src={project.image} alt={project.imageAlt || `${project.title} project preview`} width="1600" height="900" className="max-h-[620px] w-full object-contain" />
         <figcaption className="border-t border-[#30363D] px-5 py-3 text-xs font-mono text-[#a0aab7]">{project.title} — project preview</figcaption>
       </figure>
       {study && <details className="mb-10 rounded-xl border border-[#30363D] bg-[#0d1117] p-5 lg:hidden">
