@@ -1,5 +1,5 @@
-import { personalInfo, projects, skills, experience, certifications, stats } from '../src/data/index.js';
-import { projectCaseStudies, sampleDevelopmentProcess, sampleGallery } from '../src/data/projectCaseStudies.js';
+import { personalInfo, projects, skills, experience, certifications, stats } from './defaultContent.js';
+import { projectCaseStudies, sampleDevelopmentProcess, sampleGallery } from './projectCaseStudies.js';
 export const defaultPortfolio = {
   personalInfo: { ...personalInfo, aboutText: [''], heroBio: 'Software Engineering student at UET Mardan with a passion for merging AI with modern web applications. I build fast, intelligent, and beautiful digital products at SkyTech Developers.', headline: 'AI Engineer & Developer', photo: '/Humais Ali.png', resume: '/Humais-Resume.pdf', age: '22 Years', phone: '+923469901771', nationality: 'Pakistani', languages: 'English, Urdu, Pashto', availability: 'Available for Remote Roles', timezone: 'UTC+5', instagram: 'https://www.instagram.com/localhost.5173/', discord: 'https://discord.com/users/humais_ali' },
   projects: projects.map(project => ({ ...project, published: true, caseStudy: { ...projectCaseStudies[project.slug], process: sampleDevelopmentProcess, gallery: sampleGallery.map(item => ({src:'',alt:'',...item})) } })),

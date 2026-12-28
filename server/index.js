@@ -9,7 +9,7 @@ import messagesRoutes from './routes/messages.js';
 import Message from './models/Message.js';
 import {authMiddleware} from './middleware/auth.js';
 import {initializePortfolio} from './initializePortfolio.js';
-import {publicPortfolio} from '../shared/portfolio.js';
+import {publicPortfolio} from './shared/portfolio.js';
 import {portfolioReply} from './portfolioChat.js';
 dotenv.config({path:fileURLToPath(new URL('./.env',import.meta.url))});
 export const app=express();

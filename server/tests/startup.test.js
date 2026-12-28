@@ -1,19 +1,43 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { cp, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-test('a failed MongoDB connection leaves the HTTP server available and retrying', { timeout: 60000 }, async t => {
-  const child = spawn(process.execPath, ['index.js'], {
-    cwd: new URL('../', import.meta.url),
+test('a standalone server starts in production and stays available while MongoDB retries', { timeout: 60000 }, async t => {
+  const source = fileURLToPath(new URL('../', import.meta.url));
+  const staging = await mkdtemp(join(tmpdir(), 'portfolio-startup-'));
+  const deployment = join(staging, 'server');
+  let child;
+  let closed;
+  t.after(async () => {
+    try {
+      if (child) {
+        child.kill();
+        await closed;
+      }
+    } finally {
+      await rm(staging, { recursive: true, force: true });
+    }
+  });
+
+  const excluded = new Set(['.env', 'node_modules', 'tests']);
+  await cp(source, deployment, {
+    recursive: true,
+    filter: path => !excluded.has(basename(path)),
+  });
+  // Reuse installed dependencies while leaving the repository's sibling directories out of the deployment.
+  await symlink(join(source, 'node_modules'), join(deployment, 'node_modules'), 'junction');
+
+  child = spawn(process.execPath, ['index.js'], {
+    cwd: deployment,
     env: { ...process.env, NODE_ENV: 'production', PORT: '0', MONGODB_URI: 'invalid-test-uri' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const closed = once(child, 'close');
-  t.after(async () => {
-    child.kill();
-    await closed;
-  });
+  closed = once(child, 'close');
 
   let output = '';
   await Promise.race([
@@ -25,7 +49,7 @@ test('a failed MongoDB connection leaves the HTTP server available and retrying'
       child.stdout.on('data', onOutput);
       child.stderr.on('data', onOutput);
     }),
-    closed.then(([code]) => { throw new Error(`API exited during startup (code ${code})`); }),
+    closed.then(([code]) => { throw new Error(`API exited during startup (code ${code}):\n${output}`); }),
     // Bound this wait even if the child binds a port but never retries.
     new Promise((_, reject) => {
       const timer = setTimeout(() => reject(new Error('Timed out waiting for a second connection attempt')), 45000);

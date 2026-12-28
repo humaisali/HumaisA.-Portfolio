@@ -9,7 +9,7 @@ import Overview     from "./pages/Overview";
 import ContentEditor from "./pages/ContentEditor";
 import "./admin.css";
 import Messages     from "./pages/Messages";
-import { sectionPaths } from "../../shared/portfolio";
+import { sectionPaths } from "../../server/shared/portfolio.js";
 
 function ProtectedLayout({ unread }) {
   const { admin, loading } = useAuth();

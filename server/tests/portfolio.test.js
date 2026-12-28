@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultPortfolio,groupSkills,hydratePortfolio,validateSection,publicPortfolio} from '../../shared/portfolio.js';
+import {defaultPortfolio,groupSkills,hydratePortfolio,validateSection,publicPortfolio} from '../shared/portfolio.js';
 import {portfolioReply} from '../portfolioChat.js';
 import PortfolioContent from '../models/PortfolioContent.js';
 import Message from '../models/Message.js';

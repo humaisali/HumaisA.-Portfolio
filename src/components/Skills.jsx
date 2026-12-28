@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { usePortfolio } from "../context/PortfolioContext";
-import { groupSkills } from "../../shared/portfolio";
+import { groupSkills } from "../../server/shared/portfolio.js";
 
 export default function Skills() {
   const { skills, skillCategories, site } = usePortfolio();

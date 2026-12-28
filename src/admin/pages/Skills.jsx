@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { groupSkills } from '../../../shared/portfolio';
+import { groupSkills } from '../../../server/shared/portfolio.js';
 
 let nextEditorId = 0;
 

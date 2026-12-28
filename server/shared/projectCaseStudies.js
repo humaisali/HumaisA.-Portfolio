@@ -1,6 +1,6 @@
 // EDIT HERE: Replace each project's sample case study with your real information.
 // Set isPlaceholder to false only after replacing the sample content and metrics.
-// Existing screenshots, project descriptions, and links remain in index.js.
+// Existing screenshots, project descriptions, and links remain in defaultContent.js.
 export const projectCaseStudies = {
   "ai-career-coach": {
     isPlaceholder: true,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { blank, defaultPortfolio, sectionDescriptions, sectionLabels, validateSection, validateSkillGroups } from '../../../shared/portfolio';
+import { blank, defaultPortfolio, sectionDescriptions, sectionLabels, validateSection, validateSkillGroups } from '../../../server/shared/portfolio.js';
 import { api } from '../api';
 import { announceSave } from '../../context/PortfolioContext';
 import SkillsFields, { createSkillsDraft } from './Skills';

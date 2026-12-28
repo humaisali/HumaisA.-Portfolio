@@ -102,8 +102,6 @@ humais-portfolio/
 │   │   ├── SocialFlipButton.jsx   # Animated social links
 │   │   ├── StaggerText.jsx        # Staggered text animation
 │   │   └── VengeanceButton.jsx    # Primary animated button
-│   ├── data/
-│   │   └── index.js               # Static portfolio content
 │   ├── App.jsx
 │   ├── main.jsx
 │   └── index.css
@@ -124,6 +122,7 @@ humais-portfolio/
 │   │   └── messages.js
 │   ├── middleware/
 │   │   └── auth.js                # JWT verification middleware
+│   ├── shared/                   # Portfolio defaults and validation used by both apps
 │   ├── index.js                   # Server entry point
 │   └── package.json
 ├── index.html
@@ -249,7 +248,9 @@ See the [admin editing guide and audit](src/admin/README.md) for the public sect
 6. Configure `MONGODB_URI`, `JWT_SECRET`, `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the service environment. Render supplies `PORT`.
 7. Set the health check path to `/api/health`. It returns HTTP 200 while the process can serve HTTP and reports `degraded` during a database outage. Use `/api/ready` to check database readiness.
 
-If MongoDB is unavailable at startup, the API keeps listening and retries with a delay capped at 30 seconds. Database requests return HTTP 503 until recovery. If retries persist, check the connection string, database credentials and Atlas network access. After changing a Render environment variable, deploy the updated environment.
+Keep modules the API needs at runtime under `server/`. The frontend also imports the defaults and validation from `server/shared/`. To verify startup with an isolated service root, copy only `server/` into a clean directory and run the build and start commands there with `NODE_ENV=production`.
+
+If the configured MongoDB connection fails at startup, the API keeps listening and retries with a delay capped at 30 seconds. If `MONGODB_URI` is missing, set it and restart the service. Database requests return HTTP 503 until MongoDB is ready.
 
 ---
 
@@ -274,13 +275,13 @@ If you found this useful, consider giving it a star.
 - `/projects/:slug` shows a project's screenshot, overview, features, technologies, and available external links.
 - Invalid project links display a not-found page with a route back to the collection.
 
-Public project content lives in `src/data/index.js`. Each project needs a unique, stable `slug`, `overview`, and `features` array (`title` and `description`), alongside its existing card fields. Keep slugs stable so shared links continue working, and add new project URLs to `public/sitemap.xml`. The public pages currently use this static data, independently of the admin database.
+Default project content lives in `server/shared/defaultContent.js`. The API uses these defaults when initializing MongoDB, and the frontend uses them when the API is unavailable. Use the admin editor to update published content. Each project needs a unique, stable `slug`, `overview`, and `features` array (`title` and `description`), alongside its existing card fields. Keep slugs stable so shared links continue working, and add new project URLs to `public/sitemap.xml`.
 
 The shared public layout shows the three-second loader on a fresh visit. Internal navigation between the portfolio, collection, and detail pages does not restart it. The existing Vercel SPA rewrite supports direct project URLs.
 
 ### Editing the expanded case studies
 
-`src/data/projectCaseStudies.js` contains the detailed content, keyed by the same project slugs as `src/data/index.js`:
+`server/shared/projectCaseStudies.js` contains the default case studies, keyed by the project slugs in `server/shared/defaultContent.js`.
 
 - `role`, `duration`, `team`, `audience`: project summary.
 - `problem`, `goals`, `solution`, `journey`: product brief and user flow.
@@ -288,4 +289,4 @@ The shared public layout shows the three-second loader on a fresh visit. Interna
 - `metrics`, `lessons`, `roadmap`: outcomes, reflections, and future plans.
 - `process` and `gallery`: optional per-project overrides of the shared sample arrays at the bottom of the file. Gallery items accept `src`, `alt`, `caption`, and `description`; an empty `src` displays a labeled screenshot placeholder.
 
-All six expanded case studies initially use dummy content (`isPlaceholder: true`). This displays a sample-content notice and explicitly labels the example metrics as unmeasured. Replace the text, metrics, timeline, and gallery with actual information before setting `isPlaceholder: false`. Existing project overviews, feature descriptions, main screenshots, and links remain in `src/data/index.js`.
+All six expanded case studies initially use dummy content (`isPlaceholder: true`). This displays a sample-content notice and explicitly labels the example metrics as unmeasured. Replace the text, metrics, timeline, and gallery with actual information before setting `isPlaceholder: false`.

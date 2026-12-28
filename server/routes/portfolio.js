@@ -1,7 +1,7 @@
 import express from 'express';
 import PortfolioContent from '../models/PortfolioContent.js';
 import {authMiddleware} from '../middleware/auth.js';
-import {hydratePortfolio,validateSection,validateSkillGroups,publicPortfolio} from '../../shared/portfolio.js';
+import {hydratePortfolio,validateSection,validateSkillGroups,publicPortfolio} from '../shared/portfolio.js';
 export async function readPortfolio() {
   const doc = await PortfolioContent.findById('main').lean();
   return { ...doc, data: hydratePortfolio(doc.data) };

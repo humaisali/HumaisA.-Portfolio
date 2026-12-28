@@ -1,5 +1,5 @@
 import {createContext,useContext,useEffect,useState,useCallback,useRef} from 'react';
-import {defaultPortfolio} from '../../shared/portfolio';
+import {defaultPortfolio} from '../../server/shared/portfolio.js';
 import {request} from '../admin/api';
 const Context=createContext(null);
 export function PortfolioProvider({children}){

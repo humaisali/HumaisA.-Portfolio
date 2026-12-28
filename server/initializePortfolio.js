@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import PortfolioContent from './models/PortfolioContent.js';
-import { defaultPortfolio, hydratePortfolio } from '../shared/portfolio.js';
+import { defaultPortfolio, hydratePortfolio } from './shared/portfolio.js';
 
 const normalize = value => value.trim().toLowerCase();
 const projectSlug = title => normalize(title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
